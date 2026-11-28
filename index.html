@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent 学院 · AI Agent 从入门到精通（产品与应用视角）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF8F4',
+            ivory: '#F3EFE6',
+            navy: {
+              DEFAULT: '#1B2A4A',
+              light: '#2A3F6E',
+              dark: '#111C33'
+            },
+            terracotta: {
+              DEFAULT: '#B85D3B',
+              light: '#D9774A',
+              soft: '#F9EFEA'
+            },
+            amberwarm: '#C97A2B',
+            pine: {
+              DEFAULT: '#2E6F4E',
+              soft: '#EAF5EF'
+            },
+            ink: '#24292F',
+            stonewarm: '#E6DFD3'
+          },
+          fontFamily: {
+            serif: ['Georgia', '"Noto Serif SC"', '"Songti SC"', '"STSong"', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F4;
+      color: #24292F;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .font-academic {
+      font-family: Georgia, "Noto Serif SC", "Songti SC", "STSong", serif;
+    }
+    .card-academic {
+      background: #FFFFFF;
+      border: 1px solid #E6DFD3;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(27, 42, 74, 0.04);
+    }
+    .nav-tab-active {
+      background-color: #1B2A4A;
+      color: #FFFFFF;
+    }
+    .step-highlight {
+      border-color: #B85D3B !important;
+      background-color: #F9EFEA !important;
+      box-shadow: 0 0 0 3px rgba(184, 93, 59, 0.14);
+    }
+    .certificate-frame {
+      background: linear-gradient(135deg, #FFFDF8 0%, #F7F1E3 100%);
+      border: 6px double #1B2A4A;
+      box-shadow: 0 12px 32px rgba(27, 42, 74, 0.12);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #D5CCBC;
+      border-radius: 999px;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <!-- 顶部学院导航栏 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stonewarm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-syllabus-btn" type="button" class="lg:hidden p-2 rounded-lg border border-stonewarm text-navy hover:bg-ivory" aria-label="展开课程目录">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <div class="font-academic font-bold text-navy text-base sm:text-lg leading-tight truncate">Agent 学院</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">AI Agent 产品与应用架构研修平台</div>
+        </div>
+      </div>
+
+      <!-- 主导航标签（桌面端单行，移动端底部或折叠） -->
+      <nav id="main-nav" class="hidden md:flex items-center gap-1 bg-ivory p-1 rounded-xl border border-stonewarm">
+        <button type="button" data-view="courses" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">课程讲堂</button>
+        <button type="button" data-view="simulator" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">ReAct 模拟器</button>
+        <button type="button" data-view="playground" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">实战演练场</button>
+        <button type="button" data-view="ecosystem" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">架构拓展与选型</button>
+        <button type="button" data-view="exam" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">结业考核</button>
+      </nav>
+
+      <!-- 右侧进度与 API 配置入口 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ivory border border-stonewarm text-xs text-navy">
+          <span class="font-medium">修读进度</span>
+          <span id="header-progress-text" class="font-bold text-terracotta">0/9</span>
+        </div>
+        <button id="open-api-modal-btn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-stonewarm bg-white hover:bg-ivory text-xs sm:text-sm font-medium text-navy transition-colors">
+          <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-amberwarm"></span>
+          <span id="api-status-label" class="hidden sm:inline">演示模式 · 配置 API</span>
+          <span class="sm:hidden">API</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端次级导航栏 -->
+    <div class="md:hidden border-t border-stonewarm bg-ivory/70 px-3 py-1.5 flex items-center gap-1 overflow-x-auto custom-scroll">
+      <button type="button" data-view="courses" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">课程讲堂</button>
+      <button type="button" data-view="simulator" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">ReAct 模拟器</button>
+      <button type="button" data-view="playground" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">实战演练场</button>
+      <button type="button" data-view="ecosystem" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">架构拓展</button>
+      <button type="button" data-view="exam" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">结业考核</button>
+    </div>
+  </header>
+
+  <!-- 主体容器 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- ==================== 视图 1：课程讲堂 ==================== -->
+    <section id="view-courses" class="view-section">
+      <!-- 学院横幅卡片 -->
+      <div class="card-academic overflow-hidden mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-white via-parchment to-ivory">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-soft text-terracotta text-xs font-semibold mb-3">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                <span>2026 研修体系 · 产品与应用视角</span>
+              </div>
+              <h1 class="font-academic text-2xl sm:text-3xl font-bold text-navy leading-snug mb-3">
+                从 0 到 1 掌握 AI Agent 通用架构与产品落地
+              </h1>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-5">
+                跳过繁琐底层代码，先吃透大脑、规划、记忆、工具与护栏构成的通用技术架构，再横向打通 Dify、扣子、LangGraph、CrewAI、AutoGen 与 MCP 生态。配合交互模拟器与真实 API 演练场，边学边练。
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="hero-continue-btn" type="button" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-medium inline-flex items-center gap-2 transition-colors">
+                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                <span>继续当前课程</span>
+              </button>
+              <button id="hero-open-sim-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-ivory text-navy border border-stonewarm text-sm font-medium inline-flex items-center gap-2 transition-colors">
+                <i data-lucide="cpu" class="w-4 h-4 text-terracotta"></i>
+                <span>体验 ReAct 模拟器</span>
+              </button>
+              <button id="hero-open-lab-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-ivory text-navy border border-stonewarm text-sm font-medium inline-flex items-center gap-2 transition-colors">
+                <i data-lucide="flask-conical" class="w-4 h-4 text-pine"></i>
+                <span>进入实战演练场</span>
+              </button>
+            </div>
+          </div>
+          <div class="lg:col-span-5 relative min-h-[200px] lg:min-h-full bg-ivory border-t lg:border-t-0 lg:border-l border-stonewarm">
+            <img src="assets/hero-banner.jpg" alt="Agent 学院数字书房插画" class="w-full h-full object-cover max-w-full" />
+            <div class="absolute bottom-3 left-3 right-3 bg-navy/85 backdrop-blur-sm text-white rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
+              <div>
+                <div class="text-white/75">当前学习进度</div>
+                <div id="hero-progress-label" class="font-semibold text-sm">已完成 0 / 9 节（0%）</div>
+              </div>
+              <div class="w-24 h-2 bg-white/20 rounded-full overflow-hidden">
+                <div id="hero-progress-bar" class="h-full bg-amberwarm transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 左侧大纲 + 右侧正课 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 课程目录侧边栏 -->
+        <aside id="syllabus-sidebar" class="hidden lg:block lg:col-span-4 xl:col-span-3 card-academic p-4 sticky top-20">
+          <div class="flex items-center justify-between mb-3 pb-3 border-b border-stonewarm">
+            <div>
+              <h2 class="font-academic font-bold text-navy text-base">课程大纲 Syllabus</h2>
+              <p class="text-xs text-slate-500">4 大阶段 · 共 9 讲</p>
+            </div>
+            <button id="reset-progress-btn" type="button" class="text-xs text-slate-400 hover:text-terracotta transition-colors" title="重置学习进度">重置</button>
+          </div>
+          <div id="syllabus-list" class="space-y-4 max-h-[68vh] overflow-y-auto custom-scroll pr-1"></div>
+        </aside>
+
+        <!-- 课程详情主区 -->
+        <div class="lg:col-span-8 xl:col-span-9 space-y-6">
+          <article id="lesson-content-card" class="card-academic p-6 sm:p-8 fade-in"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：ReAct 思维链步进模拟器 ==================== -->
+    <section id="view-simulator" class="view-section hidden fade-in">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-terracotta mb-1">Interactive Lab 01</div>
+          <h2 class="font-academic text-2xl sm:text-3xl font-bold text-navy">ReAct 思维链步进模拟器</h2>
+          <p class="text-sm text-slate-600 mt-1">拆解 Agent 如何在「思考 → 调用工具 → 观察结果 → 最终回答」之间循环决策，并观察五要素架构的实时激活状态。</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="sim-scenario-tabs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左侧：步进控制与轨迹流 -->
+        <div class="lg:col-span-7 card-academic p-5 sm:p-6 flex flex-col">
+          <div class="bg-ivory border border-stonewarm rounded-xl p-4 mb-4">
+            <div class="text-xs font-semibold text-slate-500 mb-1">用户任务输入</div>
+            <div id="sim-user-prompt" class="text-sm sm:text-base font-medium text-navy"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-stonewarm">
+            <div class="flex items-center gap-2">
+              <button id="sim-next-btn" type="button" class="px-3.5 py-2 rounded-lg bg-navy hover:bg-navy-light text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="step-forward" class="w-4 h-4"></i>
+                <span>单步推进</span>
+              </button>
+              <button id="sim-auto-btn" type="button" class="px-3.5 py-2 rounded-lg bg-terracotta hover:bg-terracotta-light text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span id="sim-auto-label">自动演示</span>
+              </button>
+              <button id="sim-reset-btn" type="button" class="px-3 py-2 rounded-lg border border-stonewarm bg-white hover:bg-ivory text-navy text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>重置</span>
+              </button>
+            </div>
+            <div class="text-xs text-slate-500">
+              步骤进度：<span id="sim-step-counter" class="font-bold text-navy">0 / 0</span>
+            </div>
+          </div>
+
+          <div id="sim-trace-list" class="space-y-3 flex-1 min-h-[320px] max-h-[520px] overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+
+        <!-- 右侧：五要素实时联动架构图 + 产品指标 -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="card-academic p-5 sm:p-6">
+            <h3 class="font-academic font-bold text-navy text-lg mb-1">Agent 五要素实时激活图</h3>
+            <p class="text-xs text-slate-500 mb-4">每次推进步骤时，下方对应模块会实时高亮，直观理解架构分工。</p>
+
+            <div class="space-y-3" id="arch-diagram-nodes">
+              <div data-node="brain" class="arch-node p-3.5 rounded-xl border border-stonewarm bg-parchment transition-all">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center"><i data-lucide="brain" class="w-4 h-4"></i></div>
+                    <div>
+                      <div class="text-sm font-bold text-navy">大脑（LLM 推理引擎）</div>
+                      <div class="text-xs text-slate-500">理解意图、生成思考与最终回复</div>
+                    </div>
+                  </div>
+                  <span class="arch-badge text-[11px] px-2 py-0.5 rounded-full bg-white border border-stonewarm text-slate-400">待命</span>
+                </div>
+              </div>
+
+              <div data-node="planning" class="arch-node p-3.5 rounded-xl border border-stonewarm bg-parchment transition-all">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center"><i data-lucide="git-branch" class="w-4 h-4"></i></div>
+                    <div>
+                      <div class="text-sm font-bold text-navy">规划（Planning）</div>
+                      <div class="text-xs text-slate-500">拆解子目标、决定下一步动作</div>
+                    </div>
+                  </div>
+                  <span class="arch-badge text-[11px] px-2 py-0.5 rounded-full bg-white border border-stonewarm text-slate-400">待命</span>
+                </div>
+              </div>
+
+              <div data-node="memory" class="arch-node p-3.5 rounded-xl border border-stonewarm bg-parchment transition-all">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amberwarm text-white flex items-center justify-center"><i data-lucide="database" class="w-4 h-4"></i></div>
+                    <div>
+                      <div class="text-sm font-bold text-navy">记忆与知识（Memory / RAG）</div>
+                      <div class="text-xs text-slate-500">读取历史上下文、规则库与用户画像</div>
+                    </div>
+                  </div>
+                  <span class="arch-badge text-[11px] px-2 py-0.5 rounded-full bg-white border border-stonewarm text-slate-400">待命</span>
+                </div>
+              </div>
+
+              <div data-node="tools" class="arch-node p-3.5 rounded-xl border border-stonewarm bg-parchment transition-all">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-pine text-white flex items-center justify-center"><i data-lucide="wrench" class="w-4 h-4"></i></div>
+                    <div>
+                      <div class="text-sm font-bold text-navy">工具执行（Tools / Function Calling）</div>
+                      <div class="text-xs text-slate-500">调用外部 API、数据库或审批系统</div>
+                    </div>
+                  </div>
+                  <span class="arch-badge text-[11px] px-2 py-0.5 rounded-full bg-white border border-stonewarm text-slate-400">待命</span>
+                </div>
+              </div>
+
+              <div data-node="guardrail" class="arch-node p-3.5 rounded-xl border border-stonewarm bg-parchment transition-all">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-slate-700 text-white flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+                    <div>
+                      <div class="text-sm font-bold text-navy">护栏与交付（Guardrails & Action）</div>
+                      <div class="text-xs text-slate-500">合规校验、人工确认与结构化输出</div>
+                    </div>
+                  </div>
+                  <span class="arch-badge text-[11px] px-2 py-0.5 rounded-full bg-white border border-stonewarm text-slate-400">待命</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-academic p-5">
+            <div class="text-xs font-semibold text-slate-500 mb-3">本次运行产品指标观测（模拟）</div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-xl bg-ivory border border-stonewarm">
+                <div class="text-xs text-slate-500">工具调用</div>
+                <div id="sim-metric-tools" class="text-lg font-bold text-navy mt-0.5">0 次</div>
+              </div>
+              <div class="p-3 rounded-xl bg-ivory border border-stonewarm">
+                <div class="text-xs text-slate-500">累计耗时</div>
+                <div id="sim-metric-latency" class="text-lg font-bold text-terracotta mt-0.5">0.0 s</div>
+              </div>
+              <div class="p-3 rounded-xl bg-ivory border border-stonewarm">
+                <div class="text-xs text-slate-500">估算 Token</div>
+                <div id="sim-metric-tokens" class="text-lg font-bold text-pine mt-0.5">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：实战演练场（API 直连 + Workflow 编排） ==================== -->
+    <section id="view-playground" class="view-section hidden fade-in">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-terracotta mb-1">Interactive Lab 02</div>
+          <h2 class="font-academic text-2xl sm:text-3xl font-bold text-navy">Agent 实战演练场 & Workflow 编排沙盒</h2>
+          <p class="text-sm text-slate-600 mt-1">自由调教产品级 System Prompt 与挂载工具，默认内置模拟引擎，配置自己的大模型 API 后即可在线真实对话。</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="lab-tab-chat" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-navy text-white">Agent 对话演练</button>
+          <button id="lab-tab-workflow" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-white border border-stonewarm text-navy hover:bg-ivory">Workflow 节点编排</button>
+        </div>
+      </div>
+
+      <!-- 子面板 A：Agent 对话演练 -->
+      <div id="lab-panel-chat" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左侧配置台 -->
+        <div class="lg:col-span-5 card-academic p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-academic font-bold text-navy text-lg">Agent 产品配置</h3>
+            <span id="lab-mode-badge" class="text-xs px-2.5 py-1 rounded-full bg-amberwarm/15 text-amberwarm font-medium">内置模拟引擎</span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">一键载入产品角色模板</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-preset="cs" class="preset-btn px-2.5 py-2 rounded-lg border border-stonewarm bg-ivory hover:border-navy text-xs font-medium text-navy">电商售后顾问</button>
+              <button type="button" data-preset="pm" class="preset-btn px-2.5 py-2 rounded-lg border border-stonewarm bg-ivory hover:border-navy text-xs font-medium text-navy">需求评审助手</button>
+              <button type="button" data-preset="hr" class="preset-btn px-2.5 py-2 rounded-lg border border-stonewarm bg-ivory hover:border-navy text-xs font-medium text-navy">制度问答专员</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="lab-system-prompt" class="block text-xs font-semibold text-slate-600 mb-1.5">System Prompt（角色、目标与边界约束）</label>
+            <textarea id="lab-system-prompt" rows="5" class="w-full rounded-xl border border-stonewarm bg-parchment p-3 text-xs sm:text-sm text-ink focus:outline-none focus:border-navy"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-2">挂载工具能力（Tools & RAG）</label>
+            <div class="grid grid-cols-2 gap-2" id="lab-tools-checkboxes">
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-stonewarm bg-parchment cursor-pointer text-xs">
+                <input type="checkbox" value="order_db" checked class="accent-navy" />
+                <span>订单状态查询</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-stonewarm bg-parchment cursor-pointer text-xs">
+                <input type="checkbox" value="rag_kb" checked class="accent-navy" />
+                <span>企业规则知识库</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-stonewarm bg-parchment cursor-pointer text-xs">
+                <input type="checkbox" value="approval" class="accent-navy" />
+                <span>人工审批流触发</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-stonewarm bg-parchment cursor-pointer text-xs">
+                <input type="checkbox" value="calc" checked class="accent-navy" />
+                <span>数据指标计算器</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-stonewarm flex items-center justify-between">
+            <button id="lab-open-api-inline" type="button" class="text-xs font-medium text-terracotta hover:underline inline-flex items-center gap-1">
+              <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+              <span>接入自己的大模型 API（OpenAI 兼容）</span>
+            </button>
+            <button id="lab-clear-chat" type="button" class="text-xs text-slate-500 hover:text-navy">清空对话</button>
+          </div>
+        </div>
+
+        <!-- 右侧对话测试区 -->
+        <div class="lg:col-span-7 card-academic p-5 sm:p-6 flex flex-col min-h-[520px]">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-stonewarm">
+            <div class="flex items-center gap-2">
+              <div class="w-2.5 h-2.5 rounded-full bg-pine"></div>
+              <span class="font-semibold text-sm text-navy">实时调试对话窗口</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-quick="帮我查一下订单 ORD-20260918 能不能申请全额退款？" class="quick-ask-btn text-[11px] px-2.5 py-1 rounded-full bg-ivory hover:bg-stonewarm/60 text-navy">示例：查订单退款</button>
+              <button type="button" data-quick="请帮我评估：给客服系统加一个自动发券 Agent，风险点和护栏怎么设计？" class="quick-ask-btn text-[11px] px-2.5 py-1 rounded-full bg-ivory hover:bg-stonewarm/60 text-navy">示例：护栏设计</button>
+            </div>
+          </div>
+
+          <div id="lab-chat-messages" class="flex-1 space-y-4 overflow-y-auto custom-scroll pr-1 max-h-[380px] mb-4"></div>
+
+          <form id="lab-chat-form" class="flex items-center gap-2 pt-3 border-t border-stonewarm">
+            <input id="lab-chat-input" type="text" placeholder="输入测试问题，观察 Agent 的思考与工具调用表现..." class="flex-1 rounded-xl border border-stonewarm bg-parchment px-3.5 py-2.5 text-sm focus:outline-none focus:border-navy" />
+            <button id="lab-send-btn" type="submit" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-medium inline-flex items-center gap-1.5 shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>发送</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 子面板 B：Workflow 节点编排沙盒 -->
+      <div id="lab-panel-workflow" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 card-academic p-5 sm:p-6 space-y-4">
+          <h3 class="font-academic font-bold text-navy text-lg">勾选产品链路节点</h3>
+          <p class="text-xs text-slate-600">在实际产品落地中，往往通过“确定性节点 + 局部 Agent”来兼顾体验与可控性。开关下方节点，观察链路可靠性与耗时变化。</p>
+          <div id="wf-node-toggles" class="space-y-2.5"></div>
+          <div class="pt-3 border-t border-stonewarm flex items-center gap-3">
+            <button id="wf-run-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-medium inline-flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>模拟运行完整工作流</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 card-academic p-5 sm:p-6 flex flex-col">
+          <div class="grid grid-cols-3 gap-3 mb-5">
+            <div class="p-3 rounded-xl bg-ivory border border-stonewarm">
+              <div class="text-xs text-slate-500">已启用节点</div>
+              <div id="wf-stat-count" class="text-lg font-bold text-navy">0 个</div>
+            </div>
+            <div class="p-3 rounded-xl bg-ivory border border-stonewarm">
+              <div class="text-xs text-slate-500">预估端到端延迟</div>
+              <div id="wf-stat-latency" class="text-lg font-bold text-terracotta">0.0 s</div>
+            </div>
+            <div class="p-3 rounded-xl bg-ivory border border-stonewarm">
+              <div class="text-xs text-slate-500">生产可控度评估</div>
+              <div id="wf-stat-safety" class="text-lg font-bold text-pine">0 分</div>
+            </div>
+          </div>
+
+          <div class="text-xs font-semibold text-slate-500 mb-2">执行流水线实时追踪</div>
+          <div id="wf-pipeline-canvas" class="space-y-3 flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 4：主流架构拓展与交互式选型 ==================== -->
+    <section id="view-ecosystem" class="view-section hidden fade-in">
+      <div class="mb-6">
+        <div class="text-xs font-semibold uppercase tracking-wider text-terracotta mb-1">Extension & Architecture Advisor</div>
+        <h2 class="font-academic text-2xl sm:text-3xl font-bold text-navy">主流架构拓展与产品选型决策器</h2>
+        <p class="text-sm text-slate-600 mt-1">掌握通用原理后，先通过下方决策器判断业务适合哪种架构范式，再对照主流平台、框架与开放协议的官方定位做技术选型。</p>
+      </div>
+
+      <!-- 交互式架构选型决策器 + Chart.js 雷达图 -->
+      <div class="card-academic p-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <h3 class="font-academic font-bold text-navy text-lg">交互式架构选型决策器</h3>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-slate-600">1. 业务流程确定性（1=高度开放探索，5=固定 SOP）</span>
+                <span id="val-determinism" class="text-navy font-bold">3</span>
+              </div>
+              <input id="slider-determinism" type="range" min="1" max="5" value="3" class="w-full accent-navy" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-slate-600">2. 合规与容错要求（1=允许试错，5=强合规/需审批）</span>
+                <span id="val-compliance" class="text-navy font-bold">4</span>
+              </div>
+              <input id="slider-compliance" type="range" min="1" max="5" value="4" class="w-full accent-navy" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-slate-600">3. 团队工程研发投入（1=纯业务/产品，5=专职 AI 工程团队）</span>
+                <span id="val-engineering" class="text-navy font-bold">2</span>
+              </div>
+              <input id="slider-engineering" type="range" min="1" max="5" value="2" class="w-full accent-navy" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span class="text-slate-600">4. 跨角色协作与外部工具复杂度（1=单任务，5=多角色多系统）</span>
+                <span id="val-complexity" class="text-navy font-bold">3</span>
+              </div>
+              <input id="slider-complexity" type="range" min="1" max="5" value="3" class="w-full accent-navy" />
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-ivory border border-stonewarm rounded-2xl p-5 space-y-3">
+            <div class="text-xs font-semibold text-terracotta uppercase tracking-wider">推荐落地架构</div>
+            <div id="advisor-pattern" class="font-academic text-xl font-bold text-navy">Agentic Workflow（半自主工作流）</div>
+            <p id="advisor-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+            <div class="pt-2 border-t border-stonewarm">
+              <div class="text-xs font-semibold text-slate-500 mb-1.5">优先考察的主流工具/框架</div>
+              <div id="advisor-tools" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3">
+            <div class="relative h-64">
+              <canvas id="advisor-radar-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主流平台与框架拓展卡片 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h3 class="font-academic text-xl font-bold text-navy">主流 Agent 生态全景（拓展模块）</h3>
+        <div class="flex flex-wrap gap-2" id="eco-filter-bar">
+          <button type="button" data-cat="all" class="eco-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-navy text-white">全部</button>
+          <button type="button" data-cat="platform" class="eco-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stonewarm text-navy">低代码/应用平台</button>
+          <button type="button" data-cat="framework" class="eco-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stonewarm text-navy">代码编排框架</button>
+          <button type="button" data-cat="protocol" class="eco-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stonewarm text-navy">开放标准协议</button>
+        </div>
+      </div>
+      <div id="eco-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== 视图 5：结业考核与证书 ==================== -->
+    <section id="view-exam" class="view-section hidden fade-in">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-terracotta mb-1">Capstone Assessment</div>
+          <h2 class="font-academic text-2xl sm:text-3xl font-bold text-navy">AI Agent 产品架构结业考核</h2>
+          <p class="text-sm text-slate-600 mt-1">共 8 道产品与架构实战选择题，答对 6 题及以上（75 分）即可解锁专属学院结业证书。</p>
+        </div>
+        <div id="exam-status-pill" class="px-4 py-2 rounded-xl bg-ivory border border-stonewarm text-sm font-medium text-navy">
+          尚未提交考核
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-4" id="exam-questions-container"></div>
+
+        <div class="lg:col-span-5 space-y-5 sticky top-20">
+          <div class="card-academic p-5 sm:p-6">
+            <h3 class="font-academic font-bold text-navy text-lg mb-3">交卷与证书设置</h3>
+            <label for="cert-student-name" class="block text-xs font-semibold text-slate-600 mb-1.5">证书署名（你的姓名或昵称）</label>
+            <input id="cert-student-name" type="text" placeholder="例如：张明 / Alex" class="w-full rounded-xl border border-stonewarm bg-parchment px-3.5 py-2 text-sm mb-4 focus:outline-none focus:border-navy" />
+            <div class="flex gap-2">
+              <button id="submit-exam-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-medium">提交考核并评分</button>
+              <button id="retake-exam-btn" type="button" class="px-4 py-2.5 rounded-xl border border-stonewarm bg-white hover:bg-ivory text-navy text-sm font-medium">重做</button>
+            </div>
+          </div>
+
+          <!-- 电子结业证书预览 -->
+          <div id="certificate-card" class="certificate-frame rounded-2xl p-6 text-center relative overflow-hidden">
+            <div class="text-[11px] tracking-[0.22em] uppercase text-terracotta font-semibold mb-1">Agent Academy · Certificate of Mastery</div>
+            <h4 class="font-academic text-2xl font-bold text-navy mb-2">结 业 证 书</h4>
+            <div class="w-16 h-0.5 bg-terracotta mx-auto mb-4"></div>
+            <p class="text-xs text-slate-600 mb-2">兹证明学员</p>
+            <div id="cert-display-name" class="font-academic text-xl font-bold text-navy underline decoration-terracotta/50 underline-offset-4 mb-3">待署名学员</div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              已完成《AI Agent 从入门到精通（产品与应用架构）》核心研修课程，掌握通用五要素架构、ReAct 规划、工具与 RAG、多智能体协同及生产级护栏设计。
+            </p>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-3 border-t border-stonewarm">
+              <span>考核成绩：<strong id="cert-score-display" class="text-navy">-- / 100</strong></span>
+              <span id="cert-seal-badge" class="px-2.5 py-0.5 rounded-full bg-ivory text-slate-500 font-medium">待通过考核解锁</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 移动端课程目录抽屉 -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-navy/40 backdrop-blur-xs"></div>
+    <div class="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white p-5 shadow-xl flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-stonewarm">
+        <span class="font-academic font-bold text-navy text-lg">课程大纲 Syllabus</span>
+        <button id="close-drawer-btn" type="button" class="p-1.5 rounded-lg hover:bg-ivory text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="mobile-syllabus-list" class="space-y-4 overflow-y-auto custom-scroll flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 大模型 API 接口配置弹窗 -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="api-modal-backdrop" class="absolute inset-0 bg-navy/45 backdrop-blur-xs"></div>
+    <div class="relative bg-white rounded-2xl border border-stonewarm shadow-2xl max-w-lg w-full p-6 z-10 fade-in">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-stonewarm">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center">
+            <i data-lucide="plug-zap" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-academic font-bold text-navy text-lg">大模型 API 接口配置</h3>
+            <p class="text-xs text-slate-500">支持任意 OpenAI 兼容协议的 HTTPS 接口，仅保存在本地浏览器</p>
+          </div>
+        </div>
+        <button id="close-api-modal-btn" type="button" class="p-1.5 rounded-lg hover:bg-ivory text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">快捷填充常见服务商地址</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-provider="openai" class="provider-btn px-2.5 py-1 rounded-lg border border-stonewarm bg-ivory hover:border-navy text-xs text-navy">OpenAI</button>
+            <button type="button" data-provider="deepseek" class="provider-btn px-2.5 py-1 rounded-lg border border-stonewarm bg-ivory hover:border-navy text-xs text-navy">DeepSeek</button>
+            <button type="button" data-provider="qwen" class="provider-btn px-2.5 py-1 rounded-lg border border-stonewarm bg-ivory hover:border-navy text-xs text-navy">通义千问 (DashScope)</button>
+            <button type="button" data-provider="openrouter" class="provider-btn px-2.5 py-1 rounded-lg border border-stonewarm bg-ivory hover:border-navy text-xs text-navy">OpenRouter</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="api-base-url" class="block text-xs font-semibold text-slate-600 mb-1">API Base URL（需为 https:// 开头）</label>
+          <input id="api-base-url" type="url" placeholder="https://api.openai.com/v1" class="w-full rounded-xl border border-stonewarm bg-parchment px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
+        </div>
+
+        <div>
+          <label for="api-key-input" class="block text-xs font-semibold text-slate-600 mb-1">API Key</label>
+          <input id="api-key-input" type="password" placeholder="sk-..." class="w-full rounded-xl border border-stonewarm bg-parchment px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="api-model-input" class="block text-xs font-semibold text-slate-600 mb-1">模型名称（Model）</label>
+            <input id="api-model-input" type="text" placeholder="gpt-4o-mini / deepseek-chat" class="w-full rounded-xl border border-stonewarm bg-parchment px-3.5 py-2 text-sm focus:outline-none focus:border-navy" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+              <label for="api-temp-input">Temperature</label>
+              <span id="api-temp-val" class="text-navy">0.4</span>
+            </div>
+            <input id="api-temp-input" type="range" min="0" max="1" step="0.1" value="0.4" class="w-full accent-navy mt-2" />
+          </div>
+        </div>
+
+        <div id="api-test-feedback" class="hidden text-xs rounded-xl p-3 border"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stonewarm">
+          <button id="api-disable-btn" type="button" class="px-3 py-2 rounded-xl border border-stonewarm text-xs font-medium text-slate-600 hover:bg-ivory">切回演示模式</button>
+          <div class="flex items-center gap-2">
+            <button id="api-test-btn" type="button" class="px-3.5 py-2 rounded-xl border border-navy text-navy hover:bg-ivory text-xs font-medium">测试连接</button>
+            <button id="api-save-btn" type="button" class="px-4 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-medium">保存并启用</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <footer class="border-t border-stonewarm bg-white mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>Agent 学院 · AI Agent 产品与应用架构交互式学习平台</div>
+      <div>通用架构为本 · 主流生态为用 · 学习进度自动保存于本地浏览器</div>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== 1. 课程数据（产品与应用视角，通用架构为主，主流生态拓展） ====================
+    const STAGES = [
+      { id: 'S1', title: '第一阶段：入门基石', subtitle: '建立产品视角与心智模型' },
+      { id: 'S2', title: '第二阶段：通用架构拆解', subtitle: '吃透 Agent 核心五要素' },
+      { id: 'S3', title: '第三阶段：进阶与生产落地', subtitle: '多智能体协作与安全治理' },
+      { id: 'S4', title: '第四阶段：主流架构拓展', subtitle: '协议标准与平台框架全景' }
+    ];
+
+    const LESSONS = [
+      {
+        id: 'L1',
+        stage: 'S1',
+        code: '第 1 讲',
+        duration: '12 分钟',
+        title: '从 Chatbot 到 AI Agent：产品边界与核心价值',
+        summary: '厘清问答机器人、固定工作流（Workflow）与自主智能体（Agent）的本质差异，避免“拿大炮打蚊子”。',
+        keyPoints: [
+          { title: 'Chatbot（对话助手）', desc: '一问一答的被动响应模式，核心价值是信息生成与文本润色，无法主动操作外部系统。' },
+          { title: 'Workflow（确定性工作流）', desc: '由产品或研发提前画好固定分支路径，LLM 仅在特定节点做分类、摘要或改写，可控性极高。' },
+          { title: 'AI Agent（自主智能体）', desc: '给定目标与工具箱后，由大模型自主规划步骤、动态调用工具并根据反馈调整策略，适合开放式复杂任务。' }
+        ],
+        table: {
+          headers: ['对比维度', '普通 Chatbot', '固定 Workflow', '自主 AI Agent'],
+          rows: [
+            ['执行路径', '单轮/多轮文本对话', '人工预先编排固定链路', '模型根据目标动态规划'],
+            ['外部动作能力', '无（仅输出建议）', '按固定节点触发 API', '按需自主选择并调用工具'],
+            ['稳定性与可控性', '高（无副作用）', '极高（适合金融/审批）', '中等（需搭配护栏与评估）'],
+            ['典型产品场景', '写作润色、通用答疑', '发票识别入库、日报汇总', '复杂售后处理、研报调研']
+          ]
+        },
+        productTip: '产品选型黄金法则：能用固定 Workflow 稳定解决的需求，不要强行做成全自主 Agent。优秀的商业产品往往是“主干 Workflow + 局部 Agent”。',
+        quiz: {
+          question: '某企业希望实现“自动解析 PDF 发票 → 提取金额与税号 → 金额大于 5000 元发飞书审批，否则直接写入表格”，从产品稳定性出发最适合哪种形态？',
+          options: [
+            '纯 Chatbot 对话窗口，让员工手动复制粘贴',
+            '确定性 Workflow（局部节点使用大模型做信息提取）',
+            '完全自由发挥的无约束多智能体集群',
+            '仅靠修改大模型温度参数即可实现'
+          ],
+          correct: 1,
+          explanation: '发票解析与金额分支属于步骤明确、合规要求高的 SOP，采用确定性 Workflow 并在提取节点调用 LLM，稳定性与成本最优。'
+        }
+      },
+      {
+        id: 'L2',
+        stage: 'S1',
+        code: '第 2 讲',
+        duration: '15 分钟',
+        title: 'Agent 通用五要素架构：大脑、规划、记忆、工具、行动',
+        summary: '无论底层换什么模型或框架，所有 AI Agent 都围绕这五大核心模块协同运转。',
+        keyPoints: [
+          { title: '1. 大脑（LLM）', desc: '负责语言理解、逻辑推理与指令遵循；产品上需根据任务难度平衡“强推理模型”与“轻量快模型”。' },
+          { title: '2. 规划（Planning）', desc: '把模糊的大目标拆解为可执行的子步骤，并在执行受阻时反思修正路线。' },
+          { title: '3. 记忆（Memory）', desc: '包含短期对话上下文与长期用户偏好/业务知识，决定 Agent 是否“懂你”且不健忘。' },
+          { title: '4. 工具（Tools）', desc: 'Agent 伸向现实世界的双手——查数据库、搜网页、发邮件、建工单都通过标准化工具接口完成。' },
+          { title: '5. 行动与护栏（Action & Guardrails）', desc: '将决策转化为真实业务变更，并在高风险操作前加入权限校验与人工确认。' }
+        ],
+        table: {
+          headers: ['架构要素', '人类员工类比', '产品经理最需要关注的设计点'],
+          rows: [
+            ['大脑（LLM）', '思考与判断力', '模型选型、首字延迟、单次调用成本'],
+            ['规划（Planning）', '拆解任务清单', '最大循环步数限制（防死循环）、进度可视化'],
+            ['记忆（Memory）', '笔记本与经验库', '上下文裁剪策略、用户隐私与数据隔离'],
+            ['工具（Tools）', '办公软件与系统权限', '工具描述清晰度、参数校验、失败降级提示'],
+            ['护栏（Guardrails）', '公司审批制度', '敏感操作二次确认、输出合规审核']
+          ]
+        },
+        productTip: '你可以直接切换到顶部「ReAct 模拟器」，一步步观察这五个要素如何在真实业务场景中依次被点亮。',
+        quiz: {
+          question: '在产品设计中，为了防止自主 Agent 在工具调用失败后无限重试导致 Token 费用暴增，应当在哪个模块设置“最大步数限制”？',
+          options: [
+            '仅在前端 UI 隐藏错误提示',
+            '规划与执行控制层（Planning & Execution Loop）',
+            '只依赖长期记忆模块',
+            '将大模型 Temperature 调至最高'
+          ],
+          correct: 1,
+          explanation: '在规划与执行循环中设置 Max Steps（如最多 6 步）与超时熔断，是防止 Agent 死循环和失控计费的核心产品机制。'
+        }
+      },
+      {
+        id: 'L3',
+        stage: 'S2',
+        code: '第 3 讲',
+        duration: '14 分钟',
+        title: '产品级 System Prompt 设计：角色、目标与边界约束',
+        summary: 'System Prompt 不是随手写的聊天开场白，而是 Agent 的“产品需求说明书（PRD）”。',
+        keyPoints: [
+          { title: '结构化四段式写法', desc: '明确「角色定位（Role）→ 核心目标（Goal）→ 执行流程（Workflow）→ 禁止红线（Constraints）」。' },
+          { title: 'Few-Shot 少样本示范', desc: '与其写 500 字抽象规则，不如给 2-3 个高质量“输入 → 期望输出”范例，效果提升最显著。' },
+          { title: '拒答与兜底边界', desc: '清晰规定“不知道就说不知道”“超出权限时转人工”，避免模型为了讨好用户而编造幻觉。' }
+        ],
+        table: {
+          headers: ['Prompt 模块', '反面写法（模糊）', '产品级写法（可执行）'],
+          rows: [
+            ['角色与语气', '你是一个好客服', '你是资深电商售后顾问，语气温和克制，回复控制在 150 字以内'],
+            ['工具使用策略', '需要时查订单', '涉及订单状态或退款资格时，必须先调用 order_db，禁止凭猜测回答'],
+            ['异常兜底', '尽量帮用户解决', '若订单超过 30 天或金额大于 1000 元，告知用户已转接人工专员处理']
+          ]
+        },
+        productTip: '建议前往「实战演练场」，对比修改 System Prompt 中的约束条件后，Agent 回答风格和严谨度的变化。',
+        quiz: {
+          question: '以下哪项最符合产品级 System Prompt 的编写原则？',
+          options: [
+            '把所有业务规则混成一整段自然语言，不设分段',
+            '明确工具调用前置条件、输出格式规范以及超出权限时的拒答/转人工规则',
+            '要求模型无论如何都要给出肯定答复以提升满意度',
+            '禁止在 Prompt 中提供任何示例（Few-Shot）'
+          ],
+          correct: 1,
+          explanation: '清晰的工具前置条件、结构化输出和兜底边界能大幅降低幻觉率与客诉风险。'
+        }
+      },
+      {
+        id: 'L4',
+        stage: 'S2',
+        code: '第 4 讲',
+        duration: '16 分钟',
+        title: '规划与推理范式：ReAct、Plan-and-Execute 与 Reflection',
+        summary: '理解 Agent 如何像人类专家一样“边想边做”、“先定计划再执行”以及“写完自查修改”。',
+        keyPoints: [
+          { title: 'ReAct（Reasoning + Acting）', desc: '最经典的单智能体范式：每一步先输出思考（Thought），再执行工具（Action），读取返回（Observation），直到得出答案。' },
+          { title: 'Plan-and-Execute（先规划后执行）', desc: '先由强模型生成完整任务清单，再由轻量模型逐步执行，适合长链路调研、研报撰写等耗时任务。' },
+          { title: 'Reflection（反思优化）', desc: '生成初稿后，让另一个评审角色或自我检查节点按 Rubric 评分并提出修改意见，显著提升文案与代码质量。' }
+        ],
+        table: {
+          headers: ['推理范式', '核心节奏', '产品优势', '主要代价'],
+          rows: [
+            ['ReAct', '想一步 → 做一步 → 看结果', '灵活应对突发结果，适合动态查询', '步骤多时上下文变长、延迟增加'],
+            ['Plan-and-Execute', '先列全量计划 → 逐项执行', '全局视角强，用户可先确认计划', '若外部环境剧变需重新规划'],
+            ['Reflection', '生成 → 评审挑刺 → 修订', '输出质量极高，减少低级错误', '多轮调用带来额外 Token 成本']
+          ]
+        },
+        productTip: '在面向终端用户的产品界面中，把 Agent 的“思考与执行步骤”折叠展示（如“正在查询订单… 已找到 1 条记录”），能极大缓解等待焦虑并建立信任。',
+        quiz: {
+          question: '如果你在设计一个“自动生成行业竞品分析报告”的 Agent，希望用户在动手搜集前先确认报告提纲，最适合哪种规划范式？',
+          options: [
+            'Plan-and-Execute（先生成大纲计划并让用户确认，再分步执行）',
+            '单轮零样本问答',
+            '完全关闭思考过程',
+            '只做关键词正则匹配'
+          ],
+          correct: 0,
+          explanation: 'Plan-and-Execute 天然支持“先出计划 → 人工确认/微调 → 分步执行”，非常适合长任务与高价值产出场景。'
+        }
+      },
+      {
+        id: 'L5',
+        stage: 'S2',
+        code: '第 5 讲',
+        duration: '15 分钟',
+        title: '工具调用（Function Calling）与 RAG 知识库的分工',
+        summary: '什么时候该查 RAG 知识库？什么时候该调 Function Calling？这是产品架构师最高频的设计决策。',
+        keyPoints: [
+          { title: 'RAG（检索增强生成）', desc: '解决“静态或半静态非结构化知识”问题，如公司制度手册、产品说明书、历史 FAQ、政策文档。' },
+          { title: 'Function Calling（工具调用）', desc: '解决“实时动态数据”与“写入外部系统”问题，如查当前库存、查物流进度、创建工单、发送审批。' },
+          { title: '工具描述即接口文档', desc: '大模型决定是否调用某工具，高度依赖你写的工具名称与参数描述；描述模糊会导致模型频繁选错工具。' }
+        ],
+        table: {
+          headers: ['业务需求', '推荐机制', '原因说明'],
+          rows: [
+            ['“公司年假怎么休？病假扣多少工资？”', 'RAG 知识库检索', '属于非结构化制度文档，适合切块向量检索'],
+            ['“我今年还剩几天年假？”', 'Function Calling 调 HR API', '属于因人而异的实时结构化数据'],
+            ['“帮我提交明天一天的年假申请”', 'Function Calling + 人工确认', '涉及写操作与真实业务状态变更']
+          ]
+        },
+        productTip: '控制单个 Agent 挂载的工具数量（通常 5-10 个以内最稳妥）。如果工具多达几十个，建议按场景拆分成路由或动态按需加载。',
+        quiz: {
+          question: '用户问：“你们的七天无理由退货规则是什么？顺便帮我查下订单 9981 现在到哪了。” Agent 应该如何组合能力？',
+          options: [
+            '全部交给大模型凭训练记忆回答',
+            '用 RAG 检索退货政策文档，同时用 Function Calling 调用物流查询接口',
+            '只用 RAG 检索物流实时位置',
+            '拒绝回答组合问题'
+          ],
+          correct: 1,
+          explanation: '政策文档适合 RAG 检索，实时物流状态必须通过 Function Calling 调用外部接口，两者协同才能准确回答复合问题。'
+        }
+      },
+      {
+        id: 'L6',
+        stage: 'S2',
+        code: '第 6 讲',
+        duration: '12 分钟',
+        title: '记忆系统设计：短期上下文、长期画像与隐私边界',
+        summary: '记忆不是存得越多越好——塞满无关历史既浪费钱，又会稀释模型注意力。',
+        keyPoints: [
+          { title: '短期记忆（Working Memory）', desc: '当前会话窗口内的最近几轮对话；超长对话需通过“滑动窗口”或“阶段摘要压缩”控制长度。' },
+          { title: '长期记忆（Long-Term Memory）', desc: '跨会话保存的用户稳定偏好（如“回复偏好要点式”“常用出差城市为上海”），通常结构化存储在数据库中。' },
+          { title: '隐私与遗忘机制', desc: '产品必须提供“查看记忆、修改记忆、一键清除记忆”入口，严禁未经授权跨租户或跨用户共享记忆。' }
+        ],
+        table: {
+          headers: ['记忆层级', '典型内容', '产品设计要点'],
+          rows: [
+            ['会话短期记忆', '刚提到的订单号、当前讨论主题', '设置摘要压缩阈值，保留关键实体'],
+            ['用户长期画像', '语言偏好、职业角色、常用配置', '仅记录长期稳定事实，支持用户手动编辑'],
+            ['企业共享知识', '产品目录、标准 SOP（RAG）', '做好权限隔离（RBAC），防止越权检索']
+          ]
+        },
+        productTip: '切忌把一次性临时条件（例如“今天我想吃辣”）误存为永久用户画像，好的记忆提取机制需要区分“临时意图”与“持久偏好”。',
+        quiz: {
+          question: '当用户与 Agent 连续对话超过 40 轮，最合理的短期记忆工程与产品策略是什么？',
+          options: [
+            '把全部 40 轮原文无限拼接发送，不计成本',
+            '保留最近几轮原文，并将较早对话压缩为结构化摘要与关键实体',
+            '每 3 轮直接清空所有历史，让用户重复说明',
+            '把所有对话随机打乱顺序发送'
+          ],
+          correct: 1,
+          explanation: '“近期原文 + 早期摘要”既能保留连贯上下文，又能有效控制 Token 消耗并减少长文本注意力分散。'
+        }
+      },
+      {
+        id: 'L7',
+        stage: 'S3',
+        code: '第 7 讲',
+        duration: '15 分钟',
+        title: 'Multi-Agent 多智能体协作：何时拆分与四种经典模式',
+        summary: '当单个 Agent 的 Prompt 越来越臃肿、工具超过十几个时，就该考虑“组团队”了。',
+        keyPoints: [
+          { title: 'Router（路由分发）', desc: '一个前台接待员先识别用户意图，再精准转给“售后专员 / 技术支持 / 账单顾问”等专职 Agent。' },
+          { title: 'Sequential（流水线接力）', desc: '如“选题研究员 → 撰稿人 → 合规审核员”，上游结构化输出直接作为下游输入，清晰可控。' },
+          { title: 'Supervisor（主管调度）', desc: '由一名总控 Agent 拆解复杂任务、派发给多位专家并汇总审定结果，适合开放式深度研究。' }
+        ],
+        table: {
+          headers: ['协作模式', '可控性', '适用产品场景'],
+          rows: [
+            ['Router 路由模式', '极高', '多业务线客服大厅、综合企业助手'],
+            ['Sequential 流水线', '高', '内容生产、数据清洗到报告生成'],
+            ['Supervisor 主管模式', '中', '跨领域调研、复杂项目统筹分析'],
+            ['Debate 辩论评审', '中', '投资尽调红蓝对抗、方案风险评审']
+          ]
+        },
+        productTip: '不要为了炫技而上 Multi-Agent：每多一次 Agent 交接，都会增加一次大模型调用的延迟与出错概率。优先用单 Agent + 好工具，确有职责冲突再拆分。',
+        quiz: {
+          question: '某大型 SaaS 平台有“账单发票、产品操作答疑、故障报修”三条独立业务线，工具与知识库完全不同，最适合哪种多智能体架构？',
+          options: [
+            'Router 路由分发模式：先分类意图，再交给对应专职 Agent',
+            '把 30 个工具全塞进同一个 Prompt',
+            '让三个 Agent 互相自由闲聊直到得出结论',
+            '取消所有知识库检索'
+          ],
+          correct: 0,
+          explanation: 'Router 模式能清晰隔离各业务线的 Prompt 与工具集，兼顾响应速度、准确率与团队独立维护成本。'
+        }
+      },
+      {
+        id: 'L8',
+        stage: 'S3',
+        code: '第 8 讲',
+        duration: '16 分钟',
+        title: '生产级落地：评估体系（Eval）、成本与安全护栏',
+        summary: 'Demo 好玩与上线可用之间，隔着评估基准、可观测性与安全护栏三座大山。',
+        keyPoints: [
+          { title: '建立黄金评测集（Golden Dataset）', desc: '收集 50-200 条真实高频与边界问题，每次改 Prompt 或换模型前跑一遍自动评测，拒绝“凭感觉上线”。' },
+          { title: '质量-延迟-成本三角权衡', desc: '简单意图分类用小模型（快且便宜），复杂规划用旗舰模型，实现模型路由分层降本。' },
+          { title: 'Human-in-the-Loop（人工介入）', desc: '涉及退款、发外部邮件、改数据库等写操作，必须弹确认卡片或进入审批流，由人拍板后再执行。' }
+        ],
+        table: {
+          headers: ['治理维度', '核心指标', '落地抓手'],
+          rows: [
+            ['效果质量（Eval）', '任务完成率、工具选对率、幻觉率', '黄金测试集 + LLM-as-a-Judge 自动打分'],
+            ['性能与成本', '端到端延迟、单任务平均成本', '大小模型路由、Prompt 缓存、最大步数熔断'],
+            ['安全与合规', '越权拦截率、敏感词拦截率', '输入防注入检测、输出合规过滤、HITL 审批']
+          ]
+        },
+        productTip: '在「实战演练场 → Workflow 节点编排」中，你可以亲手开关“人工审批（HITL）”和“安全护栏”节点，直观感受它们对可靠性和延迟的影响。',
+        quiz: {
+          question: '上线一个具备“自动发起退款”能力的售后 Agent，以下哪项安全护栏最不可或缺？',
+          options: [
+            '只靠在 Prompt 里写一句“请小心不要出错”',
+            '设置金额阈值分级与 Human-in-the-Loop（超额或高风险订单必须人工确认后再调用退款接口）',
+            '关闭所有操作日志以节省存储空间',
+            '允许任何用户输入覆盖 System Prompt'
+          ],
+          correct: 1,
+          explanation: 'Prompt 约束属于软约束，涉及资金变动的写操作必须在系统代码/工作流层面做硬性权限校验与人工确认（HITL）。'
+        }
+      },
+      {
+        id: 'L9',
+        stage: 'S4',
+        code: '第 9 讲（拓展）',
+        duration: '15 分钟',
+        title: '主流架构拓展：MCP 开放协议与平台/框架全景选型',
+        summary: '通用架构已烂熟于心，现在看行业如何通过标准协议（MCP）与低代码/代码生态加速落地。',
+        keyPoints: [
+          { title: 'MCP（Model Context Protocol）', desc: '由 Anthropic 开源的标准协议，像 AI 世界的“USB-C 接口”，通过 Tools、Resources、Prompts 统一连接模型与外部系统，告别重复造胶水代码。' },
+          { title: '可视化低代码平台（Dify / 扣子 Coze）', desc: '产品经理和业务团队首选：通过画布拖拽快速编排 Workflow、知识库与插件，极速验证业务价值。' },
+          { title: '代码级编排框架（LangGraph / CrewAI / AutoGen / OpenAI Agents SDK）', desc: '工程团队首选：拥有细粒度状态控制、长时持久化运行、复杂多智能体协同与深度企业系统集成能力。' }
+        ],
+        table: {
+          headers: ['生态层级', '代表工具/标准', '产品视角核心价值'],
+          rows: [
+            ['开放连接协议', 'MCP (Model Context Protocol)', '一次开发工具服务，多端 Agent 复用接入'],
+            ['可视化低代码平台', 'Dify、扣子（Coze）', '几天内完成原型上线，支持可视化调试与知识库管理'],
+            ['代码级工程框架', 'LangGraph、CrewAI、AutoGen、OpenAI Agents SDK', '面向高并发、长状态、强定制的企业核心生产系统']
+          ]
+        },
+        productTip: '点击顶部「架构拓展与选型」，体验交互式选型决策器，并查看各主流框架的官方定位对比与直达文档链接。',
+        quiz: {
+          question: 'Anthropic 开源的 MCP（Model Context Protocol）在 Agent 技术栈中主要解决什么痛点？',
+          options: [
+            '替代大语言模型本身的预训练过程',
+            '标准化 AI 应用与各类外部工具、数据源的连接方式，减少重复定制集成',
+            '仅用于生成网页前端 CSS 样式',
+            '限制 Agent 只能连接单一数据库'
+          ],
+          correct: 1,
+          explanation: 'MCP 定义了 Tools、Resources、Prompts 等开放标准，让不同 AI 应用能以统一方式接入外部工具与数据系统。'
+        }
+      }
+    ];
+
+    // ==================== 2. ReAct 步进模拟器场景数据 ====================
+    const SIM_SCENARIOS = [
+      {
+        id: 'ecommerce',
+        name: '场景 1：电商售后退款审核',
+        prompt: '用户说：“我三天前买的降噪耳机（订单号 ORD-20260918）左耳有杂音，想申请全额退货退款，请帮我处理。”',
+        steps: [
+          {
+            type: 'Thought',
+            node: 'planning',
+            title: '思考与规划（Planning）',
+            content: '用户提出质量问题退货退款。按照售后规范，我不能直接承诺退款，必须先查询订单实付信息与签收时间，再核对质量问题退货政策。',
+            latency: 0.6,
+            tokens: 180
+          },
+          {
+            type: 'Action',
+            node: 'tools',
+            title: '调用工具：order_db.query',
+            content: '{\n  "tool": "order_db.query",\n  "params": { "order_id": "ORD-20260918" }\n}',
+            latency: 0.4,
+            tokens: 65,
+            isTool: true
+          },
+          {
+            type: 'Observation',
+            node: 'memory',
+            title: '工具返回 & 知识库检索（RAG）',
+            content: '订单信息：商品「云声 Pro 降噪耳机」，实付 ¥899，签收时间 3 天前，状态正常。\n政策检索：签收 7 天内硬件质量问题支持免费上门取件与全额退款；金额 ≤ ¥1000 可自动生成退货单，但退款打款需待质检确认。',
+            latency: 0.5,
+            tokens: 210
+          },
+          {
+            type: 'Action',
+            node: 'tools',
+            title: '调用工具：aftersales.create_return',
+            content: '{\n  "tool": "aftersales.create_return",\n  "params": { "order_id": "ORD-20260918", "reason": "左耳硬件杂音", "pickup": true }\n}',
+            latency: 0.4,
+            tokens: 72,
+            isTool: true
+          },
+          {
+            type: 'Final',
+            node: 'guardrail',
+            title: '护栏校验 & 最终回复（Final Answer）',
+            content: '已通过合规护栏校验（未越权直接打款）。\n回复用户：“已为您核实订单 ORD-20260918 符合 7 天质量问题无忧退货条件，并已生成退货申请单（单号 RT-88412）及免费上门取件预约。商品退回质检确认后，¥899 将原路全额退回。”',
+            latency: 0.7,
+            tokens: 195
+          }
+        ]
+      },
+      {
+        id: 'travel',
+        name: '场景 2：差旅预订与超标审批',
+        prompt: '用户说：“帮我订下周二北京飞上海的早班机，预算 1500 元以内，最好离虹桥机场近一点。”',
+        steps: [
+          {
+            type: 'Thought',
+            node: 'brain',
+            title: '大脑理解意图与拆解',
+            content: '需要完成三件事：1）查询公司差旅标准中京沪航线经济舱限额；2）搜索下周二北京→上海虹桥的早班航班；3）若超标则触发审批流而非直接出票。',
+            latency: 0.5,
+            tokens: 165
+          },
+          {
+            type: 'Action',
+            node: 'tools',
+            title: '调用工具：flight_search.find',
+            content: '{\n  "tool": "flight_search.find",\n  "params": { "from": "PEK", "to": "SHA", "time_window": "07:00-10:00" }\n}',
+            latency: 0.8,
+            tokens: 70,
+            isTool: true
+          },
+          {
+            type: 'Observation',
+            node: 'memory',
+            title: '检索结果与差旅制度比对',
+            content: '早班机最低价为 MU5102（08:00-10:15，虹桥 T2），含税 ¥1,620，超出用户预算 ¥120，且超出公司普通差旅限额 ¥1,500。',
+            latency: 0.4,
+            tokens: 150
+          },
+          {
+            type: 'Thought',
+            node: 'planning',
+            title: '触发护栏与人工确认策略',
+            content: '价格超标 ¥120，属于敏感资金与合规边界，严禁自动锁票扣款。应先向用户展示方案，并询问是否需要发起“超标差旅审批”。',
+            latency: 0.5,
+            tokens: 140
+          },
+          {
+            type: 'Final',
+            node: 'guardrail',
+            title: '人工确认卡片（HITL）',
+            content: '回复用户：“下周二北京飞上海虹桥早班机中，最接近您预算的是 MU5102（08:00 起飞），含税 ¥1,620（超出预算及差旅标准 ¥120）。如需预订，请确认是否由我为您同步发起【差旅超标审批单】；或我可以为您查询高铁二等座方案。”',
+            latency: 0.6,
+            tokens: 185
+          }
+        ]
+      },
+      {
+        id: 'analytics',
+        name: '场景 3：周报转化率异常诊断',
+        prompt: '用户说：“本周核心付费转化率突然掉到 2.1%，帮我查查原因并整理一份给管理层的 3 点简报。”',
+        steps: [
+          {
+            type: 'Thought',
+            node: 'planning',
+            title: '制定诊断排查计划',
+            content: '转化率异常通常来自流量结构变化、支付链路报错或竞品促销。先查分渠道转化数据，再查近 7 天发布与告警记录。',
+            latency: 0.6,
+            tokens: 170
+          },
+          {
+            type: 'Action',
+            node: 'tools',
+            title: '调用工具：bi_metrics.breakdown',
+            content: '{\n  "tool": "bi_metrics.breakdown",\n  "params": { "metric": "paid_conversion", "dimension": "platform", "range": "last_7d" }\n}',
+            latency: 0.7,
+            tokens: 75,
+            isTool: true
+          },
+          {
+            type: 'Observation',
+            node: 'memory',
+            title: '数据返回与变更日志关联',
+            content: 'Web 端转化率稳定在 3.4%；iOS 端由 3.2% 骤降至 0.9%（周三 18:00 后开始）。告警日志显示周三新版支付 SDK 上线后，iOS 端 Apple Pay 回调超时率升至 28%。',
+            latency: 0.5,
+            tokens: 205
+          },
+          {
+            type: 'Final',
+            node: 'brain',
+            title: '结构化管理层简报输出',
+            content: '已整合根因与行动建议：\n1. 异常定位：大盘转化率跌至 2.1% 主要由 iOS 端骤降（3.2% → 0.9%）拖累，Web 端表现平稳。\n2. 核心根因：周三 18:00 支付 SDK 更新引发 Apple Pay 回调超时率达 28%。\n3. 建议动作：研发立即回滚 iOS 支付模块，运营针对受影响未支付用户定向推送补单提醒。',
+            latency: 0.8,
+            tokens: 220
+          }
+        ]
+      }
+    ];
+
+    // ==================== 3. 演练场预设模板与 Workflow 节点 ====================
+    const LAB_PRESETS = {
+      cs: '你是资深电商售后产品顾问。回答需遵循以下规范：\n1. 涉及订单状态或退款时，优先依据工具返回结果，严禁凭空猜测；\n2. 金额超过 1000 元的退款必须提示“需人工主管审批”；\n3. 语气专业温和，用 2-3 条清晰要点回复。',
+      pm: '你是 AI Agent 产品架构评审专家。请从「业务价值、架构形态（Workflow vs Agent）、工具与知识库分工、安全护栏与评估指标」四个维度，简洁犀利地给出可执行的产品建议。',
+      hr: '你是企业内部制度与员工服务专员。回答员工问题时，请严格区分“制度条文查询（RAG）”与“个人实时数据查询（需调接口）”，遇到无法核实的政策条款时明确提示转接 HRBP。'
+    };
+
+    const WORKFLOW_NODES = [
+      { id: 'intent', name: '1. 意图识别与路由（Router）', desc: '轻量模型快速判断用户需求类别，过滤无关闲聊。', latency: 0.4, safety: 15, enabled: true, sampleOut: '识别意图：售后退款咨询（置信度 0.96）→ 路由至售后链路' },
+      { id: 'rag', name: '2. 企业知识库检索（RAG）', desc: '检索最新业务规则与 SOP 文档，防止模型幻觉。', latency: 0.6, safety: 20, enabled: true, sampleOut: '命中 2 条核心文档：《7 天无忧退货细则 v3.2》《高额退款审批标准》' },
+      { id: 'tool', name: '3. 外部业务工具调用（Tools）', desc: '实时读取订单/库存/用户信息或写入业务系统。', latency: 0.8, safety: 10, enabled: true, sampleOut: '调用 order_db 返回：订单实付 ¥1,280，签收第 4 天，无异常风控标记' },
+      { id: 'hitl', name: '4. 人工审批节点（Human-in-the-Loop）', desc: '金额超限或高风险写操作暂停执行，等待人工确认。', latency: 1.2, safety: 30, enabled: true, sampleOut: '触发阈值（¥1,280 > ¥1,000）：已推送确认卡片至值班主管，等待一键批准' },
+      { id: 'guardrail', name: '5. 输出合规护栏（Guardrails）', desc: '检测敏感词、越权承诺、隐私脱敏与事实一致性。', latency: 0.3, safety: 20, enabled: true, sampleOut: '护栏扫描通过：手机号已脱敏，无越权赔付承诺' },
+      { id: 'format', name: '6. 结构化交付与日志埋点', desc: '输出卡片/JSON 格式并记录全链路 Trace 供后续评测。', latency: 0.2, safety: 5, enabled: true, sampleOut: '已渲染前端确认卡片，并写入 Eval 追踪日志（Trace ID: tr_20261128）' }
+    ];
+
+    // ==================== 4. 主流架构拓展数据（全部基于检索验证的官方信息与链接） ====================
+    const ECOSYSTEM_ITEMS = [
+      {
+        name: 'Dify',
+        category: 'platform',
+        tag: '低代码 / 开源平台',
+        positioning: '可视化 Workflow 与 Chatflow 编排平台',
+        desc: '提供可视化画布编排模型调用、RAG 知识库、工具、分支与人工审核，支持云端版、开源社区版与企业级私有化部署。',
+        bestFor: '产品与研发协作快速上线企业级 AI 应用、知识库问答与可控工作流。',
+        url: 'https://dify.ai/workflows',
+        urlLabel: 'Dify Workflow 官方页面'
+      },
+      {
+        name: '扣子（Coze）',
+        category: 'platform',
+        tag: '低代码 / 应用生态',
+        positioning: '字节跳动旗下 AI 智能体与一站式开发生态',
+        desc: '涵盖扣子、扣子编程、扣子罗盘与开源生态，支持智能体、工作流编排、技能（Skill）、长期记忆及飞书等外部服务集成。',
+        bestFor: '国内业务场景快速搭建办公智能体、自动化工作流与多渠道分发。',
+        url: 'https://docs.coze.cn/guides_welcome',
+        urlLabel: '扣子官方文档'
+      },
+      {
+        name: 'LangGraph',
+        category: 'framework',
+        tag: '代码编排框架',
+        positioning: 'LangChain 推出的有状态图编排运行时',
+        desc: '面向长时运行、有状态 Agent 的底层编排框架，通过共享状态、节点与边精确控制循环、分支与人工介入。',
+        bestFor: '需要高度可控状态机、持久化断点续跑与复杂工程治理的生产级系统。',
+        url: 'https://docs.langchain.com/oss/python/langgraph/overview',
+        urlLabel: 'LangGraph 官方文档'
+      },
+      {
+        name: 'CrewAI',
+        category: 'framework',
+        tag: '多智能体框架',
+        positioning: '面向任务自动化的多角色智能体协作框架',
+        desc: '以清晰的角色分工（Role）、任务目标与协作流程编排为核心，帮助工程团队在自有基础设施上构建多 Agent 自动化应用。',
+        bestFor: '内容研究流水线、多角色协同分析、企业后台流程自动化。',
+        url: 'https://crewai.com/multi-agent-ai-framework-for-task-automation',
+        urlLabel: 'CrewAI 官方介绍'
+      },
+      {
+        name: 'AutoGen（Microsoft）',
+        category: 'framework',
+        tag: '多智能体框架',
+        positioning: '微软研究院发起的多智能体对话协作框架',
+        desc: '聚焦多 Agent 之间的消息交互与协同求解（现演进至 Microsoft Agent Framework 生态），适合复杂协作与代码/研究类任务。',
+        bestFor: '微软/Azure 技术栈企业或需要灵活多智能体对话协作的研发团队。',
+        url: 'https://microsoft.github.io/autogen/stable//user-guide/core-user-guide/core-concepts/agent-and-multi-agent-application.html',
+        urlLabel: 'AutoGen 官方文档'
+      },
+      {
+        name: 'OpenAI Agents SDK',
+        category: 'framework',
+        tag: '轻量代码 SDK',
+        positioning: '轻量级、少抽象的生产级 Agent 开发套件',
+        desc: '原生提供工具调用、Agent 交接（Handoffs）、人工审批、安全护栏与追踪（Tracing），学习曲线平缓、侵入性低。',
+        bestFor: '希望快速用代码构建精简可控 Agent、避免重型框架抽象的团队。',
+        url: 'https://developers.openai.com/api/docs/guides/agents/sdk',
+        urlLabel: 'OpenAI Agents SDK 文档'
+      },
+      {
+        name: 'MCP（Model Context Protocol）',
+        category: 'protocol',
+        tag: '开放标准协议',
+        positioning: 'Anthropic 开源的 AI 工具与上下文连接标准',
+        desc: '通过 Tools（工具）、Resources（资源）、Prompts（提示词）三大核心原语，标准化连接 AI 应用与各类外部数据源和工具服务。',
+        bestFor: '跨平台复用企业内部数据连接器与工具能力，降低多模型/多端适配成本。',
+        url: 'https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro',
+        urlLabel: 'MCP 官方文档'
+      }
+    ];
+
+    // ==================== 5. 结业考核题库（8 题） ====================
+    const EXAM_QUESTIONS = [
+      {
+        q: '1. 产品团队在规划一个“固定步骤的财务报销单据核验”功能时，最稳妥的首选架构是？',
+        options: ['无约束的全自主多智能体自由探索', '确定性 Workflow，仅在票据提取/语义核对节点调用 LLM', '纯闲聊式 Chatbot', '取消人工审核让模型直接打款'],
+        correct: 1,
+        exp: '高合规、固定 SOP 的业务应优先使用确定性 Workflow，把大模型能力精准嵌入需要的节点。'
+      },
+      {
+        q: '2. Agent 通用五要素中，负责把模糊目标拆解为子任务并决定下一步动作的是？',
+        options: ['规划（Planning）', '静态词表', '前端样式表', '网络代理'],
+        correct: 0,
+        exp: 'Planning 模块承担任务拆解、路径规划与受阻后的策略调整。'
+      },
+      {
+        q: '3. 关于 RAG 知识库与 Function Calling 工具调用的分工，以下哪项最准确？',
+        options: ['RAG 适合实时修改数据库，工具调用只读 PDF', 'RAG 适合检索非结构化静态/半静态知识，Function Calling 适合获取实时数据与执行外部动作', '两者完全等价，选一个即可', '有了工具调用就不再需要知识库'],
+        correct: 1,
+        exp: 'RAG 解决知识文档检索，Function Calling 解决实时数据查询与业务写操作。'
+      },
+      {
+        q: '4. ReAct 范式中的三个核心循环步骤依次是？',
+        options: ['训练 → 微调 → 量化', '思考（Thought）→ 行动（Action）→ 观察（Observation）', '提问 → 结束 → 清空记忆', '设计 → 编码 → 打包'],
+        correct: 1,
+        exp: 'ReAct 通过“思考-行动-观察”循环动态推进任务，直到收集足够信息输出最终答案。'
+      },
+      {
+        q: '5. 当客服 Agent 需要执行“大额退款”或“删除客户记录”等高风险写操作时，最佳产品实践是？',
+        options: ['只在 Prompt 末尾加一句“请谨慎操作”', '引入 Human-in-the-Loop（人工确认/审批流）作为系统级硬护栏', '把模型温度调到 0.9', '隐藏所有操作记录'],
+        correct: 1,
+        exp: '高风险写操作必须依赖代码或工作流层的权限校验与人工确认，不能仅靠 Prompt 软约束。'
+      },
+      {
+        q: '6. 在长对话场景下，为什么不建议把几十轮历史记录不加处理地全部塞入上下文？',
+        options: ['会导致 Token 成本飙升、响应变慢，且过多无关信息会稀释模型注意力', '大模型不支持超过 2 轮对话', '浏览器无法显示超过 10 条消息', '会永久损坏模型权重'],
+        correct: 0,
+        exp: '合理的短期记忆需要结合滑动窗口与阶段摘要压缩，平衡连贯性与成本。'
+      },
+      {
+        q: '7. 什么时候应该考虑将单 Agent 升级为 Multi-Agent（多智能体）架构？',
+        options: ['任何最简单的问答项目都必须上 Multi-Agent', '当单一职责过于庞杂、工具过多导致互相干扰，或不同子任务需要明显角色分工时', '为了故意增加调用延迟', '当完全没有外部工具时'],
+        correct: 1,
+        exp: '多智能体适合职责隔离与复杂分工，应避免在简单任务上过度设计。'
+      },
+      {
+        q: '8. 开放标准协议 MCP（Model Context Protocol）的核心三大原语是？',
+        options: ['HTML、CSS、JavaScript', 'Tools（工具）、Resources（资源）、Prompts（提示词）', 'CPU、GPU、内存', '点赞、评论、转发'],
+        correct: 1,
+        exp: 'MCP 通过 Tools、Resources、Prompts 三大标准原语统一连接 AI 应用与外部数据源和工具。'
+      }
+    ];
+
+    // ==================== 6. 全局状态与持久化（try/catch 保护） ====================
+    const STORAGE_KEY = 'agent_academy_state_v1';
+    const DEFAULT_STATE = {
+      activeView: 'courses',
+      activeLessonId: 'L1',
+      completedLessons: [],
+      lessonQuizAnswers: {},
+      apiConfig: {
+        enabled: false,
+        baseUrl: 'https://api.openai.com/v1',
+        apiKey: '',
+        model: 'gpt-4o-mini',
+        temperature: 0.4
+      },
+      exam: {
+        answers: {},
+        submitted: false,
+        score: 0,
+        studentName: ''
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          apiConfig: { ...DEFAULT_STATE.apiConfig, ...(parsed.apiConfig || {}) },
+          exam: { ...DEFAULT_STATE.exam, ...(parsed.exam || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // 沙盒环境下静默回退到内存态
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colorMap = {
+        info: 'bg-navy text-white',
+        success: 'bg-pine text-white',
+        warn: 'bg-terracotta text-white'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in ${colorMap[type] || colorMap.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 2800);
+    }
+
+    // ==================== 7. 视图切换与进度更新 ====================
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      saveState();
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.view === viewName) {
+          btn.classList.add('nav-tab-active');
+          btn.classList.remove('text-slate-600', 'hover:text-navy');
+        } else {
+          btn.classList.remove('nav-tab-active');
+          btn.classList.add('text-slate-600', 'hover:text-navy');
+        }
+      });
+
+      if (viewName === 'ecosystem') {
+        renderAdvisor();
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function updateProgressUI() {
+      const done = appState.completedLessons.length;
+      const total = LESSONS.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const headerText = document.getElementById('header-progress-text');
+      if (headerText) headerText.textContent = `${done}/${total}`;
+      const heroLabel = document.getElementById('hero-progress-label');
+      if (heroLabel) heroLabel.textContent = `已完成 ${done} / ${total} 节（${pct}%）`;
+      const heroBar = document.getElementById('hero-progress-bar');
+      if (heroBar) heroBar.style.width = `${pct}%`;
+    }
+
+    function updateApiStatusUI() {
+      const active = Boolean(appState.apiConfig.enabled && appState.apiConfig.apiKey.trim());
+      const dot = document.getElementById('api-status-dot');
+      const label = document.getElementById('api-status-label');
+      const labBadge = document.getElementById('lab-mode-badge');
+
+      if (active) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-pine';
+        label.textContent = `已接入：${appState.apiConfig.model || '自定义模型'}`;
+        if (labBadge) {
+          labBadge.textContent = `真实 API：${appState.apiConfig.model || '自定义'}`;
+          labBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-pine-soft text-pine font-medium';
+        }
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amberwarm';
+        label.textContent = '演示模式 · 配置 API';
+        if (labBadge) {
+          labBadge.textContent = '内置模拟引擎';
+          labBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amberwarm/15 text-amberwarm font-medium';
+        }
+      }
+    }
+
+    // ==================== 8. 课程讲堂渲染 ====================
+    function renderSyllabus() {
+      const html = STAGES.map(stage => {
+        const items = LESSONS.filter(l => l.stage === stage.id);
+        return `
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-terracotta mb-1.5 px-1">${stage.title}</div>
+            <div class="space-y-1">
+              ${items.map(l => {
+                const isActive = l.id === appState.activeLessonId;
+                const isDone = appState.completedLessons.includes(l.id);
+                return `
+                  <button type="button" data-lesson="${l.id}" class="lesson-nav-item w-full text-left px-3 py-2 rounded-xl text-xs transition-all flex items-start gap-2 ${isActive ? 'bg-navy text-white shadow-xs' : 'hover:bg-ivory text-ink'}">
+                    <span class="mt-0.5 shrink-0 ${isDone ? (isActive ? 'text-emerald-300' : 'text-pine') : (isActive ? 'text-white/50' : 'text-slate-300')}">
+                      <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block text-[10px] ${isActive ? 'text-white/70' : 'text-slate-400'}">${l.code} · ${l.duration}</span>
+                      <span class="block font-medium leading-snug line-clamp-2">${l.title}</span>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('syllabus-list').innerHTML = html;
+      document.getElementById('mobile-syllabus-list').innerHTML = html;
+
+      document.querySelectorAll('.lesson-nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.activeLessonId = btn.dataset.lesson;
+          saveState();
+          renderSyllabus();
+          renderActiveLesson();
+          document.getElementById('mobile-drawer').classList.add('hidden');
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+      });
+    }
+
+    function renderActiveLesson() {
+      const idx = LESSONS.findIndex(l => l.id === appState.activeLessonId);
+      const lesson = LESSONS[idx >= 0 ? idx : 0];
+      const stage = STAGES.find(s => s.id === lesson.stage);
+      const isDone = appState.completedLessons.includes(lesson.id);
+      const prevLesson = idx > 0 ? LESSONS[idx - 1] : null;
+      const nextLesson = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+      const userAnswer = appState.lessonQuizAnswers[lesson.id];
+
+      const card = document.getElementById('lesson-content-card');
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-stonewarm">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-ivory border border-stonewarm font-semibold text-navy">${stage ? stage.title : ''}</span>
+            <span class="text-slate-500">${lesson.code} · 预计 ${lesson.duration}</span>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full font-medium ${isDone ? 'bg-pine-soft text-pine' : 'bg-ivory text-slate-500'}">
+            ${isDone ? '已修完本讲' : '学习中'}
+          </span>
+        </div>
+
+        <h2 class="font-academic text-xl sm:text-2xl font-bold text-navy mb-2">${lesson.title}</h2>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">${lesson.summary}</p>
+
+        <!-- 核心概念卡片 -->
+        <div class="mb-6">
+          <h3 class="font-academic font-bold text-navy text-base mb-3 flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-terracotta"></i>
+            <span>核心架构心法</span>
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${lesson.keyPoints.map(kp => `
+              <div class="p-4 rounded-xl bg-parchment border border-stonewarm">
+                <div class="font-semibold text-sm text-navy mb-1">${kp.title}</div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${kp.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 对比矩阵 -->
+        <div class="mb-6">
+          <h3 class="font-academic font-bold text-navy text-base mb-3 flex items-center gap-2">
+            <i data-lucide="table-2" class="w-4 h-4 text-terracotta"></i>
+            <span>产品视角拆解与对照</span>
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-stonewarm">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-ivory border-b border-stonewarm text-navy">
+                  ${lesson.table.headers.map(h => `<th class="py-2.5 px-3.5 font-semibold">${h}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stonewarm bg-white">
+                ${lesson.table.rows.map(row => `
+                  <tr class="hover:bg-parchment/70">
+                    ${row.map((cell, ci) => `<td class="py-2.5 px-3.5 ${ci === 0 ? 'font-medium text-navy' : 'text-slate-600'}">${cell}</td>`).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 产品经理实战提醒 -->
+        <div class="p-4 rounded-xl bg-terracotta-soft border border-terracotta/25 mb-6 flex items-start gap-3">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-terracotta shrink-0 mt-0.5"></i>
+          <div class="text-xs sm:text-sm text-ink leading-relaxed">
+            <span class="font-bold text-terracotta">产品落地锦囊：</span>${lesson.productTip}
+          </div>
+        </div>
+
+        <!-- 随堂小测 -->
+        <div class="p-5 rounded-2xl bg-ivory border border-stonewarm mb-6">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-navy">随堂小测 · 即时检验</span>
+            ${userAnswer !== undefined ? `<span class="text-xs font-semibold ${userAnswer === lesson.quiz.correct ? 'text-pine' : 'text-terracotta'}">${userAnswer === lesson.quiz.correct ? '回答正确' : '可再复盘'}</span>` : ''}
+          </div>
+          <p class="text-sm font-medium text-navy mb-3">${lesson.quiz.question}</p>
+          <div class="space-y-2">
+            ${lesson.quiz.options.map((opt, oi) => {
+              let cls = 'bg-white border-stonewarm hover:border-navy text-ink';
+              if (userAnswer !== undefined) {
+                if (oi === lesson.quiz.correct) cls = 'bg-pine-soft border-pine text-pine font-medium';
+                else if (oi === userAnswer && oi !== lesson.quiz.correct) cls = 'bg-terracotta-soft border-terracotta text-terracotta';
+              }
+              return `
+                <button type="button" data-qopt="${oi}" class="lesson-quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition-all flex items-center gap-2.5 ${cls}">
+                  <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[11px] shrink-0">${String.fromCharCode(65 + oi)}</span>
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${userAnswer !== undefined ? `
+            <div class="mt-3 p-3 rounded-xl bg-white border border-stonewarm text-xs text-slate-600 leading-relaxed">
+              <strong class="text-navy">解析：</strong>${lesson.quiz.explanation}
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- 底部操作栏 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stonewarm">
+          <div>
+            ${prevLesson ? `<button type="button" id="lesson-prev-btn" class="px-3.5 py-2 rounded-xl border border-stonewarm bg-white hover:bg-ivory text-xs sm:text-sm text-navy font-medium">← 上一讲</button>` : ''}
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="lesson-toggle-done-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition-colors ${isDone ? 'bg-pine-soft text-pine border border-pine/30' : 'bg-navy hover:bg-navy-light text-white'}">
+              <i data-lucide="${isDone ? 'check-circle-2' : 'check'}" class="w-4 h-4"></i>
+              <span>${isDone ? '已完成本讲' : '标记本讲已完成'}</span>
+            </button>
+            ${nextLesson ? `<button type="button" id="lesson-next-btn" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta-light text-white text-xs sm:text-sm font-medium">下一讲 →</button>` : `<button type="button" id="lesson-go-exam-btn" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta-light text-white text-xs sm:text-sm font-medium">前往结业考核 →</button>`}
+          </div>
+        </div>
+      `;
+
+      // 绑定随堂小测事件
+      card.querySelectorAll('.lesson-quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = Number(btn.dataset.qopt);
+          appState.lessonQuizAnswers[lesson.id] = chosen;
+          if (chosen === lesson.quiz.correct && !appState.completedLessons.includes(lesson.id)) {
+            appState.completedLessons.push(lesson.id);
+            showToast('答对了！已自动为你打卡本讲进度', 'success');
+          }
+          saveState();
+          updateProgressUI();
+          renderSyllabus();
+          renderActiveLesson();
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+      });
+
+      const prevBtn = document.getElementById('lesson-prev-btn');
+      if (prevBtn && prevLesson) {
+        prevBtn.addEventListener('click', () => {
+          appState.activeLessonId = prevLesson.id;
+          saveState();
+          renderSyllabus();
+          renderActiveLesson();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      const nextBtn = document.getElementById('lesson-next-btn');
+      if (nextBtn && nextLesson) {
+        nextBtn.addEventListener('click', () => {
+          if (!appState.completedLessons.includes(lesson.id)) {
+            appState.completedLessons.push(lesson.id);
+          }
+          appState.activeLessonId = nextLesson.id;
+          saveState();
+          updateProgressUI();
+          renderSyllabus();
+          renderActiveLesson();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      const goExamBtn = document.getElementById('lesson-go-exam-btn');
+      if (goExamBtn) {
+        goExamBtn.addEventListener('click', () => {
+          if (!appState.completedLessons.includes(lesson.id)) {
+            appState.completedLessons.push(lesson.id);
+            saveState();
+            updateProgressUI();
+            renderSyllabus();
+          }
+          switchView('exam');
+        });
+      }
+
+      const toggleDoneBtn = document.getElementById('lesson-toggle-done-btn');
+      if (toggleDoneBtn) {
+        toggleDoneBtn.addEventListener('click', () => {
+          if (appState.completedLessons.includes(lesson.id)) {
+            appState.completedLessons = appState.completedLessons.filter(id => id !== lesson.id);
+            showToast('已取消本讲完成标记');
+          } else {
+            appState.completedLessons.push(lesson.id);
+            showToast('已完成本讲打卡！', 'success');
+          }
+          saveState();
+          updateProgressUI();
+          renderSyllabus();
+          renderActiveLesson();
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+      }
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // ==================== 9. ReAct 步进模拟器逻辑 ====================
+    let simState = {
+      scenarioId: SIM_SCENARIOS[0].id,
+      stepIndex: 0,
+      timerId: null
+    };
+
+    function stopSimAuto() {
+      if (simState.timerId) {
+        clearInterval(simState.timerId);
+        simState.timerId = null;
+      }
+      const label = document.getElementById('sim-auto-label');
+      if (label) label.textContent = '自动演示';
+    }
+
+    function renderSimScenarios() {
+      const container = document.getElementById('sim-scenario-tabs');
+      container.innerHTML = SIM_SCENARIOS.map(s => `
+        <button type="button" data-sc="${s.id}" class="sim-sc-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${s.id === simState.scenarioId ? 'bg-navy text-white' : 'bg-white border border-stonewarm text-navy hover:bg-ivory'}">${s.name}</button>
+      `).join('');
+
+      container.querySelectorAll('.sim-sc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopSimAuto();
+          simState.scenarioId = btn.dataset.sc;
+          simState.stepIndex = 0;
+          renderSimScenarios();
+          renderSimView();
+        });
+      });
+    }
+
+    function renderSimView() {
+      const scenario = SIM_SCENARIOS.find(s => s.id === simState.scenarioId) || SIM_SCENARIOS[0];
+      document.getElementById('sim-user-prompt').textContent = scenario.prompt;
+      document.getElementById('sim-step-counter').textContent = `${simState.stepIndex} / ${scenario.steps.length}`;
+
+      const traceEl = document.getElementById('sim-trace-list');
+      const visibleSteps = scenario.steps.slice(0, simState.stepIndex);
+
+      if (visibleSteps.length === 0) {
+        traceEl.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+            <i data-lucide="play-circle" class="w-10 h-10 mb-2 text-stonewarm"></i>
+            <p class="text-sm text-slate-500">点击上方「单步推进」或「自动演示」，观察 Agent 如何一步步拆解并完成任务</p>
+          </div>
+        `;
+      } else {
+        const badgeStyle = {
+          Thought: 'bg-terracotta-soft text-terracotta',
+          Action: 'bg-pine-soft text-pine',
+          Observation: 'bg-amberwarm/15 text-amberwarm',
+          Final: 'bg-navy text-white'
+        };
+        traceEl.innerHTML = visibleSteps.map((st, idx) => `
+          <div class="p-4 rounded-xl border ${idx === visibleSteps.length - 1 ? 'border-terracotta bg-parchment' : 'border-stonewarm bg-white'} fade-in">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${badgeStyle[st.type] || 'bg-ivory text-navy'}">${st.type}</span>
+              <span class="text-xs font-semibold text-navy flex-1">${st.title}</span>
+              <span class="text-[11px] text-slate-400">${st.latency.toFixed(1)}s · ${st.tokens} tok</span>
+            </div>
+            <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-700 leading-relaxed">${st.content}</pre>
+          </div>
+        `).join('');
+        traceEl.scrollTop = traceEl.scrollHeight;
+      }
+
+      // 更新五要素高亮
+      const activeNode = visibleSteps.length > 0 ? visibleSteps[visibleSteps.length - 1].node : null;
+      document.querySelectorAll('#arch-diagram-nodes .arch-node').forEach(el => {
+        const badge = el.querySelector('.arch-badge');
+        if (el.dataset.node === activeNode) {
+          el.classList.add('step-highlight');
+          if (badge) {
+            badge.textContent = '运行中';
+            badge.className = 'arch-badge text-[11px] px-2 py-0.5 rounded-full bg-terracotta text-white font-medium';
+          }
+        } else {
+          el.classList.remove('step-highlight');
+          if (badge) {
+            badge.textContent = '待命';
+            badge.className = 'arch-badge text-[11px] px-2 py-0.5 rounded-full bg-white border border-stonewarm text-slate-400';
+          }
+        }
+      });
+
+      // 更新指标
+      const toolCount = visibleSteps.filter(s => s.isTool).length;
+      const totalLatency = visibleSteps.reduce((acc, s) => acc + s.latency, 0);
+      const totalTokens = visibleSteps.reduce((acc, s) => acc + s.tokens, 0);
+      document.getElementById('sim-metric-tools').textContent = `${toolCount} 次`;
+      document.getElementById('sim-metric-latency').textContent = `${totalLatency.toFixed(1)} s`;
+      document.getElementById('sim-metric-tokens').textContent = `${totalTokens}`;
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function advanceSimStep() {
+      const scenario = SIM_SCENARIOS.find(s => s.id === simState.scenarioId) || SIM_SCENARIOS[0];
+      if (simState.stepIndex < scenario.steps.length) {
+        simState.stepIndex += 1;
+        renderSimView();
+      } else {
+        stopSimAuto();
+        showToast('当前场景已演示完毕，可切换其他场景或重置', 'success');
+      }
+    }
+
+    // ==================== 10. 实战演练场（模拟 + 真实 API + Workflow 沙盒） ====================
+    let labMessages = [
+      {
+        role: 'assistant',
+        thought: '已加载默认系统提示词与挂载工具。当前处于开箱即用模式，可随时点击右上角配置自己的大模型 API Key 进行真实对话。',
+        toolsUsed: [],
+        content: '你好！我是你在 Agent 学院配置的测试智能体。你可以直接在下方输入业务问题，或点击快捷示例测试我的思考链路与工具调用策略。'
+      }
+    ];
+
+    function renderLabMessages() {
+      const box = document.getElementById('lab-chat-messages');
+      box.innerHTML = labMessages.map(m => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-navy text-white px-4 py-2.5 text-xs sm:text-sm leading-relaxed">
+                ${escapeHtml(m.content)}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[92%] space-y-2">
+              ${m.thought ? `
+                <div class="rounded-xl bg-ivory border border-stonewarm px-3.5 py-2 text-xs text-slate-600">
+                  <div class="font-semibold text-terracotta mb-0.5">思考过程（Reasoning）</div>
+                  <div>${escapeHtml(m.thought)}</div>
+                </div>
+              ` : ''}
+              ${m.toolsUsed && m.toolsUsed.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${m.toolsUsed.map(t => `<span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-pine-soft text-pine font-medium">已调用工具：${escapeHtml(t)}</span>`).join('')}
+                </div>
+              ` : ''}
+              <div class="rounded-2xl rounded-tl-sm bg-parchment border border-stonewarm px-4 py-3 text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-wrap">${escapeHtml(m.content)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getSelectedLabTools() {
+      const checked = [];
+      document.querySelectorAll('#lab-tools-checkboxes input[type="checkbox"]:checked').forEach(cb => {
+        checked.push(cb.value);
+      });
+      return checked;
+    }
+
+    function buildSimulatedAgentReply(userText, selectedTools) {
+      const toolsUsed = [];
+      let thought = '分析用户输入意图，并检查当前 System Prompt 约束与可用工具列表。';
+      let reply = '';
+
+      if (userText.includes('订单') || userText.includes('退款')) {
+        if (selectedTools.includes('order_db')) {
+          toolsUsed.push('订单状态查询 (order_db)');
+          thought = '检测到订单退款诉求，优先调用 order_db 核实订单实付金额与签收时间，同时检索退货规则。';
+          if (selectedTools.includes('rag_kb')) toolsUsed.push('企业规则知识库 (rag_kb)');
+          reply = '【模拟引擎演示结果】\n1. 订单核验：已查询到订单 ORD-20260918 签收于 3 天前，实付 ¥899，处于 7 天退换保障期内。\n2. 规则匹配：未超过 ¥1,000 人工审批红线，可为您直接生成退货单与免费上门取件。\n3. 下一步：请确认取件时间，我将在后台为您提交退货流程。';
+        } else {
+          thought = '用户询问订单退款，但当前未勾选「订单状态查询」工具。依据防幻觉原则，不能编造订单状态。';
+          reply = '【模拟引擎提示】你当前在左侧取消勾选了「订单状态查询」工具，因此我无法核实该订单的真实状态。请在左侧重新勾选该工具后再试，体会工具能力对 Agent 边界的影响！';
+        }
+      } else if (userText.includes('护栏') || userText.includes('风险') || userText.includes('发券')) {
+        if (selectedTools.includes('rag_kb')) toolsUsed.push('企业规则知识库 (rag_kb)');
+        if (selectedTools.includes('approval')) toolsUsed.push('人工审批流触发 (approval)');
+        thought = '识别为 Agent 产品风控与护栏设计问题，结合生产落地课程要点给出结构化评估。';
+        reply = '【自动发券 Agent 风险与护栏建议】\n1. 核心风险：用户可能通过 Prompt 注入诱导模型超额发券，造成直接资金资损。\n2. 硬性护栏：发券接口必须在后端校验单人单日上限与优惠券面额白名单，不能仅靠提示词约束。\n3. 人工介入（HITL）：超过 50 元的大额补偿券强制走人工主管审批流，并保留全链路调用日志用于事后审计。';
+      } else {
+        if (selectedTools.includes('rag_kb')) toolsUsed.push('企业规则知识库 (rag_kb)');
+        if (selectedTools.includes('calc')) toolsUsed.push('数据指标计算器 (calc)');
+        thought = `已读取当前 System Prompt，并启用了 ${selectedTools.length} 个模拟工具，按产品化结构生成回复。`;
+        reply = `【演示模式回复】已收到你的测试问题：“${userText}”。\n\n从产品架构角度建议按三步处理：\n1. 明确目标与边界：先判断该诉求是否可用固定 Workflow 覆盖；\n2. 工具与知识分工：静态规则交由 RAG，实时数据通过 Function Calling 获取；\n3. 护栏兜底：关键写操作设置人工二次确认。\n\n提示：点击右上角「配置 API」填入你自己的 OpenAI 兼容接口后，这里将直接调用真实大模型回复。`;
+      }
+      return { thought, toolsUsed, content: reply };
+    }
+
+    async function handleLabSubmit(userText) {
+      const text = userText.trim();
+      if (!text) return;
+      labMessages.push({ role: 'user', content: text });
+      renderLabMessages();
+
+      const sendBtn = document.getElementById('lab-send-btn');
+      sendBtn.disabled = true;
+      sendBtn.classList.add('opacity-60');
+
+      const sysPrompt = document.getElementById('lab-system-prompt').value.trim();
+      const selectedTools = getSelectedLabTools();
+
+      if (appState.apiConfig.enabled && appState.apiConfig.apiKey.trim()) {
+        const baseUrl = appState.apiConfig.baseUrl.replace(/\/+$/, '');
+        if (!baseUrl.startsWith('https://')) {
+          labMessages.push({
+            role: 'assistant',
+            thought: '安全校验未通过：仅允许使用 https:// 开头的公开大模型 API 地址。',
+            toolsUsed: [],
+            content: '请打开「API 接口配置」，确保 Base URL 以 https:// 开头，或先切回演示模式体验。'
+          });
+          renderLabMessages();
+          sendBtn.disabled = false;
+          sendBtn.classList.remove('opacity-60');
+          return;
+        }
+        try {
+          const resp = await fetch(`${baseUrl}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${appState.apiConfig.apiKey.trim()}`
+            },
+            body: JSON.stringify({
+              model: appState.apiConfig.model || 'gpt-4o-mini',
+              temperature: Number(appState.apiConfig.temperature) || 0.4,
+              messages: [
+                { role: 'system', content: `${sysPrompt}\n\n当前产品配置中已启用的工具能力：${selectedTools.join(', ') || '无'}。请在回复中结合这些工具设定进行专业作答。` },
+                { role: 'user', content: text }
+              ]
+            })
+          });
+          if (!resp.ok) {
+            const errText = await resp.text();
+            throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 140)}`);
+          }
+          const data = await resp.json();
+          const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content
+            ? data.choices[0].message.content
+            : '接口已返回，但未解析到文本内容。';
+          labMessages.push({
+            role: 'assistant',
+            thought: `已通过真实大模型接口（${appState.apiConfig.model}）完成推理。`,
+            toolsUsed: selectedTools,
+            content
+          });
+        } catch (err) {
+          const fallback = buildSimulatedAgentReply(text, selectedTools);
+          labMessages.push({
+            role: 'assistant',
+            thought: `调用外部 API 失败（${err.message}），已自动回退至内置模拟引擎展示。`,
+            toolsUsed: fallback.toolsUsed,
+            content: fallback.content
+          });
+          showToast('真实 API 调用失败，已自动回退至模拟引擎', 'warn');
+        }
+      } else {
+        await new Promise(r => setTimeout(r, 320));
+        const sim = buildSimulatedAgentReply(text, selectedTools);
+        labMessages.push({ role: 'assistant', ...sim });
+      }
+
+      renderLabMessages();
+      sendBtn.disabled = false;
+      sendBtn.classList.remove('opacity-60');
+    }
+
+    // Workflow 节点编排逻辑
+    let wfTimer = null;
+    function renderWorkflowToggles() {
+      const container = document.getElementById('wf-node-toggles');
+      container.innerHTML = WORKFLOW_NODES.map(n => `
+        <label class="flex items-start justify-between gap-3 p-3 rounded-xl border ${n.enabled ? 'border-navy/40 bg-parchment' : 'border-stonewarm bg-white opacity-70'} cursor-pointer">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-semibold text-navy">${n.name}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${n.desc}</div>
+          </div>
+          <input type="checkbox" data-wfid="${n.id}" ${n.enabled ? 'checked' : ''} class="wf-toggle mt-1 accent-navy shrink-0" />
+        </label>
+      `).join('');
+
+      container.querySelectorAll('.wf-toggle').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const node = WORKFLOW_NODES.find(x => x.id === cb.dataset.wfid);
+          if (node) node.enabled = cb.checked;
+          renderWorkflowToggles();
+          updateWorkflowStats();
+          renderWorkflowPipeline(-1);
+        });
+      });
+
+      updateWorkflowStats();
+      renderWorkflowPipeline(-1);
+    }
+
+    function updateWorkflowStats() {
+      const activeNodes = WORKFLOW_NODES.filter(n => n.enabled);
+      const latency = activeNodes.reduce((s, n) => s + n.latency, 0);
+      const safety = activeNodes.reduce((s, n) => s + n.safety, 0);
+      document.getElementById('wf-stat-count').textContent = `${activeNodes.length} 个`;
+      document.getElementById('wf-stat-latency').textContent = `${latency.toFixed(1)} s`;
+      document.getElementById('wf-stat-safety').textContent = `${safety} / 100`;
+    }
+
+    function renderWorkflowPipeline(activeIdx) {
+      const activeNodes = WORKFLOW_NODES.filter(n => n.enabled);
+      const canvas = document.getElementById('wf-pipeline-canvas');
+      if (activeNodes.length === 0) {
+        canvas.innerHTML = `<div class="p-8 text-center text-sm text-slate-400 border border-dashed border-stonewarm rounded-xl">请至少在左侧启用 1 个工作流节点</div>`;
+        return;
+      }
+      canvas.innerHTML = activeNodes.map((n, i) => {
+        const isDone = activeIdx > i;
+        const isCurrent = activeIdx === i;
+        return `
+          <div class="p-3.5 rounded-xl border transition-all ${isCurrent ? 'step-highlight' : (isDone ? 'border-pine/50 bg-pine-soft/40' : 'border-stonewarm bg-parchment')}">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold text-navy">${n.name}</span>
+              <span class="${isCurrent ? 'text-terracotta font-semibold' : (isDone ? 'text-pine font-semibold' : 'text-slate-400')}">
+                ${isCurrent ? '执行中…' : (isDone ? `已完成 (${n.latency}s)` : '等待执行')}
+              </span>
+            </div>
+            <div class="text-xs text-slate-600">${isDone || isCurrent ? n.sampleOut : n.desc}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function runWorkflowSimulation() {
+      if (wfTimer) clearInterval(wfTimer);
+      const activeNodes = WORKFLOW_NODES.filter(n => n.enabled);
+      if (activeNodes.length === 0) {
+        showToast('请先启用至少一个节点', 'warn');
+        return;
+      }
+      let step = 0;
+      renderWorkflowPipeline(0);
+      wfTimer = setInterval(() => {
+        step += 1;
+        if (step > activeNodes.length) {
+          clearInterval(wfTimer);
+          wfTimer = null;
+          showToast('工作流模拟运行完毕！', 'success');
+        } else {
+          renderWorkflowPipeline(step);
+        }
+      }, 650);
+    }
+
+    // ==================== 11. 主流架构拓展 & 选型决策器 + Chart.js 雷达图 ====================
+    let advisorChart = null;
+    let ecoFilter = 'all';
+
+    function renderAdvisor() {
+      const det = Number(document.getElementById('slider-determinism').value);
+      const comp = Number(document.getElementById('slider-compliance').value);
+      const eng = Number(document.getElementById('slider-engineering').value);
+      const cpx = Number(document.getElementById('slider-complexity').value);
+
+      document.getElementById('val-determinism').textContent = det;
+      document.getElementById('val-compliance').textContent = comp;
+      document.getElementById('val-engineering').textContent = eng;
+      document.getElementById('val-complexity').textContent = cpx;
+
+      let pattern = '';
+      let desc = '';
+      let tools = [];
+      let radar = [80, 65, 85, 70, 80]; // [可控性, 灵活度, 上手速度, 扩展性, 生产治理]
+
+      if (det >= 4 && comp >= 4) {
+        pattern = '确定性 Workflow（局部嵌入 LLM）';
+        desc = '你的业务路径清晰且合规要求极高，应优先采用确定性工作流画布，把大模型收敛在信息提取、分类与总结节点，关键写操作加人工审批。';
+        tools = eng <= 3 ? ['Dify', '扣子（Coze）'] : ['LangGraph', 'Dify'];
+        radar = [96, 45, eng <= 3 ? 92 : 78, 72, 95];
+      } else if (cpx >= 4 && eng >= 4) {
+        pattern = 'Multi-Agent 多智能体协同架构';
+        desc = '任务跨度大、外部系统多且具备专职工程团队，适合按角色拆分多智能体（Router / Supervisor），并结合 MCP 统一工具接入层。';
+        tools = ['LangGraph', 'CrewAI', 'AutoGen', 'MCP'];
+        radar = [78, 92, 55, 96, 88];
+      } else if (det <= 2 && comp <= 3) {
+        pattern = '自主 ReAct Agent（单智能体 + 工具箱）';
+        desc = '业务属于开放式探索或个性化助理场景，适合赋予单 Agent 清晰的 System Prompt 与精选工具集，让模型动态规划步骤。';
+        tools = eng <= 2 ? ['扣子（Coze）', 'Dify', 'MCP'] : ['OpenAI Agents SDK', 'LangGraph', 'MCP'];
+        radar = [65, 94, 82, 84, 70];
+      } else {
+        pattern = 'Agentic Workflow（半自主混合工作流）';
+        desc = '当前最具性价比的商业落地范式：主干用确定性流程兜底，局部复杂判断交给 Agent 动态处理，兼顾体验与可控性。';
+        tools = eng <= 3 ? ['Dify', '扣子（Coze）', 'MCP'] : ['LangGraph', 'OpenAI Agents SDK', 'MCP'];
+        radar = [86, 78, 84, 86, 88];
+      }
+
+      document.getElementById('advisor-pattern').textContent = pattern;
+      document.getElementById('advisor-desc').textContent = desc;
+      document.getElementById('advisor-tools').innerHTML = tools.map(t => `<span class="px-2.5 py-1 rounded-full bg-white border border-stonewarm text-xs font-semibold text-navy">${t}</span>`).join('');
+
+      const ctx = document.getElementById('advisor-radar-chart');
+      if (ctx && typeof Chart !== 'undefined') {
+        if (advisorChart) {
+          advisorChart.data.datasets[0].data = radar;
+          advisorChart.update();
+        } else {
+          advisorChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+              labels: ['可控性', '灵活度', '上手速度', '扩展性', '生产治理'],
+              datasets: [{
+                label: '推荐架构能力画像',
+                data: radar,
+                backgroundColor: 'rgba(184, 93, 59, 0.18)',
+                borderColor: '#B85D3B',
+                pointBackgroundColor: '#1B2A4A',
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                r: {
+                  min: 0,
+                  max: 100,
+                  ticks: { display: false, stepSize: 25 },
+                  pointLabels: { color: '#1B2A4A', font: { size: 11, weight: '600' } },
+                  grid: { color: '#E6DFD3' }
+                }
+              },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+      }
+    }
+
+    function renderEcosystemCards() {
+      const grid = document.getElementById('eco-cards-grid');
+      const filtered = ecoFilter === 'all' ? ECOSYSTEM_ITEMS : ECOSYSTEM_ITEMS.filter(i => i.category === ecoFilter);
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="card-academic p-5 flex flex-col justify-between hover:border-navy/40 transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h4 class="font-academic font-bold text-lg text-navy">${item.name}</h4>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-ivory border border-stonewarm text-terracotta font-medium">${item.tag}</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-700 mb-2">${item.positioning}</div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">${item.desc}</p>
+            <div class="p-3 rounded-xl bg-parchment border border-stonewarm text-xs text-slate-600 mb-4">
+              <strong class="text-navy">适用场景：</strong>${item.bestFor}
+            </div>
+          </div>
+          <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-navy hover:text-terracotta transition-colors">
+            <span>访问 ${item.urlLabel}</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      `).join('');
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // ==================== 12. 结业考核与证书逻辑 ====================
+    function renderExam() {
+      const container = document.getElementById('exam-questions-container');
+      const submitted = appState.exam.submitted;
+
+      container.innerHTML = EXAM_QUESTIONS.map((item, qi) => {
+        const chosen = appState.exam.answers[qi];
+        return `
+          <div class="card-academic p-5">
+            <div class="text-sm font-semibold text-navy mb-3">${item.q}</div>
+            <div class="space-y-2">
+              ${item.options.map((opt, oi) => {
+                let cls = 'bg-parchment border-stonewarm hover:border-navy text-ink';
+                if (!submitted && chosen === oi) {
+                  cls = 'bg-navy text-white border-navy';
+                } else if (submitted) {
+                  if (oi === item.correct) cls = 'bg-pine-soft border-pine text-pine font-medium';
+                  else if (chosen === oi && oi !== item.correct) cls = 'bg-terracotta-soft border-terracotta text-terracotta';
+                }
+                return `
+                  <button type="button" data-qi="${qi}" data-oi="${oi}" class="exam-opt-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition-all flex items-center gap-2.5 ${cls}">
+                    <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[11px] shrink-0">${String.fromCharCode(65 + oi)}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${submitted ? `
+              <div class="mt-3 p-3 rounded-xl bg-ivory text-xs text-slate-600">
+                <strong class="text-navy">解析：</strong>${item.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.exam-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (appState.exam.submitted) return;
+          appState.exam.answers[Number(btn.dataset.qi)] = Number(btn.dataset.oi);
+          saveState();
+          renderExam();
+        });
+      });
+
+      // 更新证书与状态
+      const nameInput = document.getElementById('cert-student-name');
+      if (nameInput && nameInput.value !== appState.exam.studentName) {
+        nameInput.value = appState.exam.studentName || '';
+      }
+      document.getElementById('cert-display-name').textContent = (appState.exam.studentName || '').trim() || '待署名学员';
+
+      const pill = document.getElementById('exam-status-pill');
+      const scoreEl = document.getElementById('cert-score-display');
+      const sealEl = document.getElementById('cert-seal-badge');
+
+      if (submitted) {
+        const passed = appState.exam.score >= 75;
+        pill.textContent = `已交卷 · 得分 ${appState.exam.score} / 100（${passed ? '考核通过' : '未达 75 分，可重做'}）`;
+        pill.className = `px-4 py-2 rounded-xl border text-sm font-semibold ${passed ? 'bg-pine-soft border-pine/30 text-pine' : 'bg-terracotta-soft border-terracotta/30 text-terracotta'}`;
+        scoreEl.textContent = `${appState.exam.score} / 100`;
+        sealEl.textContent = passed ? '官方认证 · 已解锁' : '需达到 75 分解锁';
+        sealEl.className = passed
+          ? 'px-2.5 py-0.5 rounded-full bg-pine text-white font-semibold'
+          : 'px-2.5 py-0.5 rounded-full bg-terracotta-soft text-terracotta font-medium';
+      } else {
+        const answeredCount = Object.keys(appState.exam.answers).length;
+        pill.textContent = `已作答 ${answeredCount} / ${EXAM_QUESTIONS.length} 题`;
+        pill.className = 'px-4 py-2 rounded-xl bg-ivory border border-stonewarm text-sm font-medium text-navy';
+        scoreEl.textContent = '-- / 100';
+        sealEl.textContent = '待通过考核解锁';
+        sealEl.className = 'px-2.5 py-0.5 rounded-full bg-ivory text-slate-500 font-medium';
+      }
+    }
+
+    // ==================== 13. 大模型 API 配置弹窗逻辑 ====================
+    const API_PROVIDERS = {
+      openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+      deepseek: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+      qwen: { baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' },
+      openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini' }
+    };
+
+    function openApiModal() {
+      const modal = document.getElementById('api-modal');
+      document.getElementById('api-base-url').value = appState.apiConfig.baseUrl || 'https://api.openai.com/v1';
+      document.getElementById('api-key-input').value = appState.apiConfig.apiKey || '';
+      document.getElementById('api-model-input').value = appState.apiConfig.model || 'gpt-4o-mini';
+      document.getElementById('api-temp-input').value = appState.apiConfig.temperature ?? 0.4;
+      document.getElementById('api-temp-val').textContent = appState.apiConfig.temperature ?? 0.4;
+      document.getElementById('api-test-feedback').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeApiModal() {
+      const modal = document.getElementById('api-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showApiFeedback(msg, ok) {
+      const el = document.getElementById('api-test-feedback');
+      el.textContent = msg;
+      el.className = `text-xs rounded-xl p-3 border ${ok ? 'bg-pine-soft border-pine/30 text-pine' : 'bg-terracotta-soft border-terracotta/30 text-terracotta'}`;
+      el.classList.remove('hidden');
+    }
+
+    // ==================== 14. 初始化绑定 ====================
+    function init() {
+      // 主导航切换
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // 移动端抽屉
+      document.getElementById('mobile-syllabus-btn').addEventListener('click', () => {
+        document.getElementById('mobile-drawer').classList.remove('hidden');
+      });
+      document.getElementById('close-drawer-btn').addEventListener('click', () => {
+        document.getElementById('mobile-drawer').classList.add('hidden');
+      });
+      document.getElementById('mobile-drawer-backdrop').addEventListener('click', () => {
+        document.getElementById('mobile-drawer').classList.add('hidden');
+      });
+
+      // Hero 快捷按钮
+      document.getElementById('hero-continue-btn').addEventListener('click', () => {
+        const card = document.getElementById('lesson-content-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      document.getElementById('hero-open-sim-btn').addEventListener('click', () => switchView('simulator'));
+      document.getElementById('hero-open-lab-btn').addEventListener('click', () => switchView('playground'));
+
+      // 重置进度
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        appState.completedLessons = [];
+        appState.lessonQuizAnswers = {};
+        saveState();
+        updateProgressUI();
+        renderSyllabus();
+        renderActiveLesson();
+        showToast('已重置课程打卡进度');
+      });
+
+      // ReAct 模拟器控制
+      document.getElementById('sim-next-btn').addEventListener('click', () => {
+        stopSimAuto();
+        advanceSimStep();
+      });
+      document.getElementById('sim-auto-btn').addEventListener('click', () => {
+        if (simState.timerId) {
+          stopSimAuto();
+        } else {
+          const scenario = SIM_SCENARIOS.find(s => s.id === simState.scenarioId) || SIM_SCENARIOS[0];
+          if (simState.stepIndex >= scenario.steps.length) simState.stepIndex = 0;
+          document.getElementById('sim-auto-label').textContent = '暂停演示';
+          advanceSimStep();
+          simState.timerId = setInterval(() => {
+            advanceSimStep();
+          }, 1200);
+        }
+      });
+      document.getElementById('sim-reset-btn').addEventListener('click', () => {
+        stopSimAuto();
+        simState.stepIndex = 0;
+        renderSimView();
+      });
+
+      // 实战演练场子标签切换
+      const labChatTab = document.getElementById('lab-tab-chat');
+      const labWfTab = document.getElementById('lab-tab-workflow');
+      const labChatPanel = document.getElementById('lab-panel-chat');
+      const labWfPanel = document.getElementById('lab-panel-workflow');
+
+      labChatTab.addEventListener('click', () => {
+        labChatPanel.classList.remove('hidden');
+        labWfPanel.classList.add('hidden');
+        labChatTab.className = 'px-3.5 py-2 rounded-lg text-sm font-medium bg-navy text-white';
+        labWfTab.className = 'px-3.5 py-2 rounded-lg text-sm font-medium bg-white border border-stonewarm text-navy hover:bg-ivory';
+      });
+      labWfTab.addEventListener('click', () => {
+        labWfPanel.classList.remove('hidden');
+        labChatPanel.classList.add('hidden');
+        labWfTab.className = 'px-3.5 py-2 rounded-lg text-sm font-medium bg-navy text-white';
+        labChatTab.className = 'px-3.5 py-2 rounded-lg text-sm font-medium bg-white border border-stonewarm text-navy hover:bg-ivory';
+      });
+
+      // 演练场模板与对话
+      document.getElementById('lab-system-prompt').value = LAB_PRESETS.cs;
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('lab-system-prompt').value = LAB_PRESETS[btn.dataset.preset] || LAB_PRESETS.cs;
+          showToast('已载入角色提示词模板');
+        });
+      });
+      document.querySelectorAll('.quick-ask-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('lab-chat-input').value = btn.dataset.quick;
+          handleLabSubmit(btn.dataset.quick);
+          document.getElementById('lab-chat-input').value = '';
+        });
+      });
+      document.getElementById('lab-chat-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('lab-chat-input');
+        const val = inp.value;
+        inp.value = '';
+        handleLabSubmit(val);
+      });
+      document.getElementById('lab-clear-chat').addEventListener('click', () => {
+        labMessages = [labMessages[0]];
+        renderLabMessages();
+        showToast('已清空演练场对话');
+      });
+      document.getElementById('lab-open-api-inline').addEventListener('click', openApiModal);
+      document.getElementById('wf-run-btn').addEventListener('click', runWorkflowSimulation);
+
+      // 选型决策器滑块 & 生态筛选
+      ['slider-determinism', 'slider-compliance', 'slider-engineering', 'slider-complexity'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderAdvisor);
+      });
+      document.querySelectorAll('.eco-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ecoFilter = btn.dataset.cat;
+          document.querySelectorAll('.eco-filter-btn').forEach(b => {
+            b.className = b.dataset.cat === ecoFilter
+              ? 'eco-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-navy text-white'
+              : 'eco-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stonewarm text-navy';
+          });
+          renderEcosystemCards();
+        });
+      });
+
+      // 结业考核控制
+      document.getElementById('cert-student-name').addEventListener('input', e => {
+        appState.exam.studentName = e.target.value;
+        document.getElementById('cert-display-name').textContent = e.target.value.trim() || '待署名学员';
+        saveState();
+      });
+      document.getElementById('submit-exam-btn').addEventListener('click', () => {
+        if (Object.keys(appState.exam.answers).length < EXAM_QUESTIONS.length) {
+          showToast('请先完成全部 8 道选择题再提交', 'warn');
+          return;
+        }
+        let correctCount = 0;
+        EXAM_QUESTIONS.forEach((item, idx) => {
+          if (appState.exam.answers[idx] === item.correct) correctCount += 1;
+        });
+        appState.exam.score = Math.round((correctCount / EXAM_QUESTIONS.length) * 100);
+        appState.exam.submitted = true;
+        saveState();
+        renderExam();
+        showToast(appState.exam.score >= 75 ? `恭喜通过考核，得分 ${appState.exam.score} 分！` : `本次得分 ${appState.exam.score} 分，可查看解析后重做`, appState.exam.score >= 75 ? 'success' : 'warn');
+      });
+      document.getElementById('retake-exam-btn').addEventListener('click', () => {
+        appState.exam.answers = {};
+        appState.exam.submitted = false;
+        appState.exam.score = 0;
+        saveState();
+        renderExam();
+        showToast('考核已重置，可以重新作答');
+      });
+
+      // API 配置弹窗绑定
+      document.getElementById('open-api-modal-btn').addEventListener('click', openApiModal);
+      document.getElementById('close-api-modal-btn').addEventListener('click', closeApiModal);
+      document.getElementById('api-modal-backdrop').addEventListener('click', closeApiModal);
+      document.getElementById('api-temp-input').addEventListener('input', e => {
+        document.getElementById('api-temp-val').textContent = e.target.value;
+      });
+      document.querySelectorAll('.provider-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = API_PROVIDERS[btn.dataset.provider];
+          if (p) {
+            document.getElementById('api-base-url').value = p.baseUrl;
+            document.getElementById('api-model-input').value = p.model;
+          }
+        });
+      });
+      document.getElementById('api-disable-btn').addEventListener('click', () => {
+        appState.apiConfig.enabled = false;
+        saveState();
+        updateApiStatusUI();
+        closeApiModal();
+        showToast('已切回内置演示模式');
+      });
+      document.getElementById('api-save-btn').addEventListener('click', () => {
+        const baseUrl = document.getElementById('api-base-url').value.trim();
+        const apiKey = document.getElementById('api-key-input').value.trim();
+        const model = document.getElementById('api-model-input').value.trim() || 'gpt-4o-mini';
+        const temperature = Number(document.getElementById('api-temp-input').value);
+
+        if (!baseUrl.startsWith('https://')) {
+          showApiFeedback('Base URL 必须以 https:// 开头', false);
+          return;
+        }
+        if (!apiKey) {
+          showApiFeedback('请填写有效的 API Key，或点击“切回演示模式”', false);
+          return;
+        }
+        appState.apiConfig = { enabled: true, baseUrl, apiKey, model, temperature };
+        saveState();
+        updateApiStatusUI();
+        closeApiModal();
+        showToast(`已保存并启用 ${model} 接口`, 'success');
+      });
+      document.getElementById('api-test-btn').addEventListener('click', async () => {
+        const baseUrl = document.getElementById('api-base-url').value.trim().replace(/\/+$/, '');
+        const apiKey = document.getElementById('api-key-input').value.trim();
+        const model = document.getElementById('api-model-input').value.trim() || 'gpt-4o-mini';
+        if (!baseUrl.startsWith('https://') || !apiKey) {
+          showApiFeedback('请先填写 https:// 开头的 Base URL 和 API Key', false);
+          return;
+        }
+        showApiFeedback('正在测试接口连通性…', true);
+        try {
+          const res = await fetch(`${baseUrl}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+              model,
+              max_tokens: 16,
+              messages: [{ role: 'user', content: 'ping' }]
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          showApiFeedback('连接成功！接口返回正常，可点击“保存并启用”。', true);
+        } catch (err) {
+          showApiFeedback(`连接失败：${err.message}（请检查地址、密钥或服务商浏览器跨域支持）`, false);
+        }
+      });
+
+      // 首次渲染所有视图组件
+      updateProgressUI();
+      updateApiStatusUI();
+      renderSyllabus();
+      renderActiveLesson();
+      renderSimScenarios();
+      renderSimView();
+      renderLabMessages();
+      renderWorkflowToggles();
+      renderEcosystemCards();
+      renderExam();
+      switchView(appState.activeView || 'courses');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
