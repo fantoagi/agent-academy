@@ -116,7 +116,7 @@
       <div class="flex items-center gap-2 shrink-0">
         <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ivory border border-stonewarm text-xs text-navy">
           <span class="font-medium">修读进度</span>
-          <span id="header-progress-text" class="font-bold text-terracotta">0/9</span>
+          <span id="header-progress-text" class="font-bold text-terracotta">0/13</span>
         </div>
         <button id="open-api-modal-btn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-stonewarm bg-white hover:bg-ivory text-xs sm:text-sm font-medium text-navy transition-colors">
           <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-amberwarm"></span>
@@ -153,7 +153,7 @@
                 从 0 到 1 掌握 AI Agent 通用架构与产品落地
               </h1>
               <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-5">
-                跳过繁琐底层代码，先吃透大脑、规划、记忆、工具与护栏构成的通用技术架构，再横向打通 Dify、扣子、LangGraph、CrewAI、AutoGen 与 MCP 生态。配合交互模拟器与真实 API 演练场，边学边练。
+                跳过繁琐底层代码，先吃透大脑、规划、记忆、工具与护栏构成的通用技术架构，再横向打通 Dify、扣子、LangGraph、CrewAI、AutoGen、MCP 与 A2A 生态，并深入上下文工程、Agentic UX 与行业实战蓝图。配合交互模拟器与真实 API 演练场，边学边练。
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -176,7 +176,7 @@
             <div class="absolute bottom-3 left-3 right-3 bg-navy/85 backdrop-blur-sm text-white rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
               <div>
                 <div class="text-white/75">当前学习进度</div>
-                <div id="hero-progress-label" class="font-semibold text-sm">已完成 0 / 9 节（0%）</div>
+                <div id="hero-progress-label" class="font-semibold text-sm">已完成 0 / 13 节（0%）</div>
               </div>
               <div class="w-24 h-2 bg-white/20 rounded-full overflow-hidden">
                 <div id="hero-progress-bar" class="h-full bg-amberwarm transition-all duration-300" style="width: 0%"></div>
@@ -193,7 +193,7 @@
           <div class="flex items-center justify-between mb-3 pb-3 border-b border-stonewarm">
             <div>
               <h2 class="font-academic font-bold text-navy text-base">课程大纲 Syllabus</h2>
-              <p class="text-xs text-slate-500">4 大阶段 · 共 9 讲</p>
+              <p class="text-xs text-slate-500">5 大阶段 · 共 13 讲</p>
             </div>
             <button id="reset-progress-btn" type="button" class="text-xs text-slate-400 hover:text-terracotta transition-colors" title="重置学习进度">重置</button>
           </div>
@@ -691,7 +691,8 @@
       { id: 'S1', title: '第一阶段：入门基石', subtitle: '建立产品视角与心智模型' },
       { id: 'S2', title: '第二阶段：通用架构拆解', subtitle: '吃透 Agent 核心五要素' },
       { id: 'S3', title: '第三阶段：进阶与生产落地', subtitle: '多智能体协作与安全治理' },
-      { id: 'S4', title: '第四阶段：主流架构拓展', subtitle: '协议标准与平台框架全景' }
+      { id: 'S4', title: '第四阶段：主流架构拓展', subtitle: '协议标准与平台框架全景' },
+      { id: 'S5', title: '第五阶段：高阶实战专题', subtitle: '上下文治理、交互体验、A2A 与行业蓝图' }
     ];
 
     const LESSONS = [
@@ -997,6 +998,140 @@
           correct: 1,
           explanation: 'MCP 定义了 Tools、Resources、Prompts 等开放标准，让不同 AI 应用能以统一方式接入外部工具与数据系统。'
         }
+      },
+      {
+        id: 'L10',
+        stage: 'S5',
+        code: '第 10 讲（进阶）',
+        duration: '15 分钟',
+        title: '上下文工程（Context Engineering）：治理 Agent 的工作记忆',
+        summary: '从“把 Prompt 写长”升级为“在有限窗口里只放此刻最有效的信息”，避免上下文腐烂（Context Rot）导致决策退化。',
+        keyPoints: [
+          { title: '1. 按需加载工具与知识', desc: '不要一股脑把 40 个工具说明和整本手册全塞进上下文；先通过路由或检索只加载当前步骤必需的 3-5 个工具定义。' },
+          { title: '2. 阶段性上下文压缩（Compaction）', desc: '长链路任务每完成一个里程碑，把冗长的原始网页/接口返回提炼成结构化结论，释放窗口空间并降低成本。' },
+          { title: '3. 隔离脏上下文（Subagent / 沙盒隔离）', desc: '让探索性搜索或大文档阅读在子任务中完成，只把干净的摘要与来源链接交回主 Agent，避免噪音干扰主线推理。' }
+        ],
+        table: {
+          headers: ['上下文痛点', '典型表现', '产品与工程治理手段'],
+          rows: [
+            ['工具定义过多', '模型频繁选错工具、首字延迟高', '按场景分组路由、延迟按需加载工具'],
+            ['历史返回太冗长', '账单飙升、遗忘最初的用户约束', '保留结构化关键字段，定期做阶段摘要压缩'],
+            ['新旧信息冲突', 'Agent 引用过期草稿或错误假设', '明确时间戳优先级，显式标记已废弃结论']
+          ]
+        },
+        productTip: '评估一个复杂 Agent 是否成熟，别只看 System Prompt 写得多漂亮，更要看它在第 15 轮对话时，上下文里还剩多少高信噪比信息。',
+        quiz: {
+          question: '当 Agent 需要先读完 3 份长报告再撰写最终方案，为了防止主会话窗口被原始长文本撑爆，哪种上下文工程策略最有效？',
+          options: [
+            '把 3 份报告的原始全文反复粘贴在每一轮对话里',
+            '用独立子任务分别提取各报告的结构化要点与来源，再将精炼结论汇总给主 Agent',
+            '直接删掉所有用户初始需求',
+            '把 Temperature 调到 1.0 帮助压缩'
+          ],
+          correct: 1,
+          explanation: '子任务隔离与阶段摘要压缩能显著提升上下文信噪比，避免无关细节稀释主 Agent 的注意力。'
+        }
+      },
+      {
+        id: 'L11',
+        stage: 'S5',
+        code: '第 11 讲（进阶）',
+        duration: '14 分钟',
+        title: 'Agentic UX：AI Agent 产品交互体验设计模式',
+        summary: '好用的 Agent 不只是“能跑通”，更要让用户看得懂进度、敢于放手授权、出错时能无缝接管。',
+        keyPoints: [
+          { title: '1. 思考与工具调用可视化', desc: '用可折叠状态条展示“正在查询订单… 已核对退货规则”，比干等 10 秒转圈圈更能建立信任感。' },
+          { title: '2. 渐进式授权与确认卡片（HITL UI）', desc: '低风险查询自动执行；发邮件、改数据、付款等写操作弹出结构化确认卡片，支持用户修改参数后再点击批准。' },
+          { title: '3. 可打断、可纠偏与优雅降级', desc: '长任务支持中途暂停/补充约束；当工具超时或权限不足时，给出清晰的下一步替代建议而非冷冰冰的报错代码。' }
+        ],
+        table: {
+          headers: ['交互场景', '传统 Chatbot 做法', 'Agentic UX 最佳实践'],
+          rows: [
+            ['多步耗时等待', '空白加载光标，用户焦虑关闭', '分步流式进度条 + 折叠态工具调用卡片'],
+            ['高风险写操作', '直接静默执行或让用户重新输入指令', '内联确认卡片（展示关键参数 + 批准/修改/取消）'],
+            ['计划型长任务', '闷头跑完才发现方向偏了', '先输出可勾选大纲计划，用户确认后再批量执行']
+          ]
+        },
+        productTip: '产品设计口诀：“读操作静默流畅，写操作透明可控，长任务进度可见，失败时有路可退。”',
+        quiz: {
+          question: '一个差旅助手 Agent 准备替员工下单预订一张 2400 元的机票，从 Agentic UX 角度最合理的交互设计是？',
+          options: [
+            '为了显得智能，不打招呼直接扣款出票',
+            '弹出包含航班号、时间、总价与退改规则的确认卡片，由用户点击确认后再下单',
+            '把报错 JSON 原文直接打印给用户',
+            '只输出一段纯文字，不提供任何操作入口'
+          ],
+          correct: 1,
+          explanation: '涉及资金与不可逆状态的写操作，通过结构化确认卡片让用户核对核心参数再拍板，是建立产品信任的关键。'
+        }
+      },
+      {
+        id: 'L12',
+        stage: 'S5',
+        code: '第 12 讲（进阶）',
+        duration: '15 分钟',
+        title: '跨智能体协同协议：MCP × A2A 全景视角',
+        summary: '当企业里同时存在客服、采购、财务等多个不同团队打造的 Agent，MCP 与 A2A 如何各司其职打通协作？',
+        keyPoints: [
+          { title: '1. MCP：纵向连接“Agent 与工具/数据”', desc: 'Model Context Protocol 负责把数据库、文档库、内部 API 包装成标准 Tools/Resources，让单个 Agent 拥有手脚。' },
+          { title: '2. A2A：横向连接“Agent 与 Agent”', desc: 'Agent2Agent Protocol（由 Linux 基金会托管、Google 发起的开放协议）让不同框架与厂商的独立 Agent 像同事一样发现彼此、委派任务并回传结果。' },
+          { title: '3. Agent Card 与不透明协作', desc: '在 A2A 中，每个 Agent 通过标准 JSON“名片（Agent Card）”声明自身技能与认证方式，外部协作者无需窥探其内部记忆或私有逻辑即可安全对接。' }
+        ],
+        table: {
+          headers: ['对比维度', 'MCP（Model Context Protocol）', 'A2A（Agent2Agent Protocol）'],
+          rows: [
+            ['核心连接对象', '单个 Agent ↔ 外部工具、API 与数据源', '独立 Agent ↔ 另一个独立 Agent'],
+            ['交互方式', '结构化工具调用、资源读取与提示词模板', '基于 Agent Card 发现能力、任务委派、流式/异步状态同步'],
+            ['企业产品价值', '统一工具接入层，减少重复胶水开发', '打通跨部门/跨厂商黑盒智能体，保护各自内部逻辑与数据边界']
+          ]
+        },
+        productTip: '记住一句话分清两者：MCP 给每个 Agent 装上标准化的“工具箱”，A2A 给不同 Agent 之间搭起标准化的“办公协作网”。',
+        quiz: {
+          question: '在企业级架构中，一个“供应链采购 Agent”需要委托外部供应商的“物流调度 Agent”协同处理长耗时订单，同时双方不暴露各自内部记忆与工具，最契合哪项开放标准？',
+          options: [
+            '仅靠复制粘贴聊天记录',
+            'A2A（Agent2Agent Protocol），通过 Agent Card 发现能力并进行任务级异步协作',
+            '把两家公司的数据库密码互相公开',
+            '关闭所有网络通信'
+          ],
+          correct: 1,
+          explanation: 'A2A 专为独立且不透明的 Agent 之间安全发现、委派任务与异步协作而设计，与连接内部工具的 MCP 形成互补。'
+        }
+      },
+      {
+        id: 'L13',
+        stage: 'S5',
+        code: '第 13 讲（实战案例）',
+        duration: '18 分钟',
+        title: '高频行业落地案例库：4 套从需求到验收的实战蓝图',
+        summary: '把前面 12 讲的架构原则套用到 4 类最常见的商业产品场景，直接对照复用到你的实际项目中。',
+        keyPoints: [
+          { title: '案例 1：电商售后智能客服', desc: '架构：Router + 局部 ReAct；工具：订单库/物流/退货单；护栏：超额退款走 HITL 审批；核心指标：一次性解决率、越权赔付零容忍。' },
+          { title: '案例 2：企业制度与 IT 知识助手', desc: '架构：RAG + 轻量工具（查剩余年假/提工单）；护栏：按部门权限隔离知识库（RBAC）、引用原文来源链接；核心指标：召回准确率与幻觉率。' },
+          { title: '案例 3：经营数据 BI 洞察助手', desc: '架构：Plan-and-Execute + 只读 SQL/指标工具；护栏：严格只读权限、禁止全表扫描、输出附带口径与数据来源；核心指标：SQL 正确率与口径一致率。' },
+          { title: '案例 4：办公审批与流程自动化', desc: '架构：确定性 Workflow 为主 + LLM 结构化提取；护栏：金额/合同条款分级审批、全链路审计日志；核心指标：字段提取准确率与人工复核耗时下降比例。' }
+        ],
+        table: {
+          headers: ['行业场景', '推荐架构形态', '必配安全护栏', '核心业务验收指标'],
+          rows: [
+            ['电商售后客服', 'Router + 局部 ReAct', '金额阈值拦截 + 人工确认打款', '自助解决率、客诉率、零越权赔付'],
+            ['企业知识问答', 'RAG + 轻量 Function Calling', '文档权限隔离 + 强制出处引用', '答案引用一致率、拒答准确率'],
+            ['BI 数据洞察', 'Plan-and-Execute', '数据库只读账号 + 指标口径白名单', '查询准确度、异常归因可用率'],
+            ['办公审批流', '确定性 Workflow + LLM 节点', '高额/异常分支强制人工复核', '提取准确率、单据处理提效比']
+          ]
+        },
+        productTip: '落地第一个 Agent 项目时，优先挑“高频、容错可控、已有现成 API 和规则文档”的场景切入（如内部知识问答或单据预审），跑通 Eval 闭环后再逐步开放写权限。',
+        quiz: {
+          question: '在落地“企业经营数据 BI 洞察助手”时，哪一组产品设计与安全护栏组合最合理？',
+          options: [
+            '赋予 Agent 数据库管理员读写删除权限，方便自由探索',
+            '使用只读指标查询工具、限定统计口径白名单，并在回答中展示数据时间范围与来源',
+            '直接让大模型凭感觉估算本月营收数字',
+            '完全不做准确率评测就直接面向全体管理层发布'
+          ],
+          correct: 1,
+          explanation: 'BI 场景容不得数据幻觉与误删风险，只读工具 + 口径约束 + 来源透明是生产级落地的必备配置。'
+        }
       }
     ];
 
@@ -1228,6 +1363,16 @@
         bestFor: '跨平台复用企业内部数据连接器与工具能力，降低多模型/多端适配成本。',
         url: 'https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro',
         urlLabel: 'MCP 官方文档'
+      },
+      {
+        name: 'A2A（Agent2Agent Protocol）',
+        category: 'protocol',
+        tag: '开放标准协议',
+        positioning: 'Linux 基金会托管的跨智能体协同开放协议',
+        desc: '由 Google 发起并贡献至开源社区，通过 Agent Card 能力发现与标准化任务通信，实现跨框架、跨厂商独立 Agent 之间的安全协作，与 MCP 形成互补。',
+        bestFor: '跨部门或跨企业多智能体互联互通，在不暴露内部记忆与工具的前提下安全委派任务。',
+        url: 'https://a2a-protocol.org/latest/',
+        urlLabel: 'A2A 协议官方文档'
       }
     ];
 

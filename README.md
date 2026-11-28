@@ -1,9 +1,9 @@
 # Agent 学院 · AI Agent 从入门到精通（产品与应用视角）
 
-一个面向产品经理与应用落地者的学院风 AI Agent 交互式学习平台。课程从通用技术架构出发（五要素、System Prompt、ReAct 规划、Tools 与 RAG、记忆、多智能体与安全护栏），再拓展至主流平台、代码框架与开放协议（Dify、扣子 Coze、LangGraph、CrewAI、AutoGen、OpenAI Agents SDK、MCP）。
+一个面向产品经理与应用落地者的学院风 AI Agent 交互式学习平台。课程从通用技术架构出发（五要素、System Prompt、ReAct 规划、Tools 与 RAG、记忆、多智能体与安全护栏），再拓展至主流平台、代码框架与开放协议（Dify、扣子 Coze、LangGraph、CrewAI、AutoGen、OpenAI Agents SDK、MCP、A2A）。
 
 ## 核心功能
-- **课程讲堂**：4 阶段 9 讲体系化课程，含核心心法、对比矩阵、随堂小测与本地进度打卡。
+- **课程讲堂**：5 阶段 13 讲体系化课程（新增上下文工程、Agentic UX、MCP×A2A 协同协议与 4 套行业落地蓝图），含核心心法、对比矩阵、随堂小测与本地进度打卡。
 - **ReAct 模拟器**：3 个业务场景的单步/自动步进推理演示，同步高亮五要素架构状态。
 - **实战演练场 & Workflow 编排**：支持自定义 System Prompt、挂载工具与节点开关模拟；内置演示引擎，并支持在页面右上角配置任意 OpenAI 兼容 HTTPS 大模型接口进行在线实测。
 - **架构拓展与选型决策器**：4 维度交互式选型器 + Chart.js 能力雷达图 + 主流生态官方对比卡片。
