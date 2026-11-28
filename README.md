@@ -1,12 +1,32 @@
 # Agent 学院 · AI Agent 从入门到精通（产品与应用视角）
 
-一个面向产品经理与应用落地者的学院风 AI Agent 交互式学习平台。课程从通用技术架构出发（五要素、System Prompt、ReAct 规划、Tools 与 RAG、记忆、多智能体与安全护栏），再拓展至主流平台、代码框架与开放协议（Dify、扣子 Coze、LangGraph、CrewAI、AutoGen、OpenAI Agents SDK、MCP、A2A）。
+一个面向产品经理与应用落地者的学院风 AI Agent 交互式学习平台。课程从通用技术架构出发，逐步进阶到上下文工程、交互体验设计与行业落地，并横向拓展主流平台、代码框架与开放协议（Dify、扣子 Coze、LangGraph、CrewAI、AutoGen、OpenAI Agents SDK、MCP、A2A）。
 
-## 核心功能
-- **课程讲堂**：5 阶段 13 讲体系化课程（新增上下文工程、Agentic UX、MCP×A2A 协同协议与 4 套行业落地蓝图），含核心心法、对比矩阵、随堂小测与本地进度打卡。
-- **ReAct 模拟器**：3 个业务场景的单步/自动步进推理演示，同步高亮五要素架构状态。
+## 课程体系（5 大阶段 · 共 13 讲）
+1. **第一阶段：入门基石**
+   - 第 1 讲：从 Chatbot 到 AI Agent：产品边界与核心价值
+   - 第 2 讲：Agent 通用五要素架构：大脑、规划、记忆、工具、行动
+2. **第二阶段：通用架构拆解**
+   - 第 3 讲：产品级 System Prompt 设计：角色、目标与边界约束
+   - 第 4 讲：规划与推理范式：ReAct、Plan-and-Execute 与 Reflection
+   - 第 5 讲：工具调用（Function Calling）与 RAG 知识库的分工
+   - 第 6 讲：记忆系统设计：短期上下文、长期画像与隐私边界
+3. **第三阶段：进阶与生产落地**
+   - 第 7 讲：Multi-Agent 多智能体协作：何时拆分与四种经典模式
+   - 第 8 讲：生产级落地：评估体系（Eval）、成本与安全护栏
+4. **第四阶段：主流架构拓展**
+   - 第 9 讲：主流架构拓展：MCP 开放协议与平台/框架全景选型
+5. **第五阶段：高阶实战专题（v1.1 新增）**
+   - 第 10 讲：上下文工程（Context Engineering）：治理 Agent 的工作记忆
+   - 第 11 讲：Agentic UX：AI Agent 产品交互体验设计模式
+   - 第 12 讲：跨智能体协同协议：MCP × A2A 全景视角
+   - 第 13 讲：高频行业落地案例库：4 套从需求到验收的实战蓝图
+
+## 核心交互功能
+- **课程讲堂**：全 13 讲配齐核心心法卡片、产品对照矩阵、实战锦囊、即时随堂小测与本地进度打卡。
+- **ReAct 模拟器**：3 个真实业务场景的单步/自动步进推理演示，同步高亮五要素架构状态与耗时/Token 观测。
 - **实战演练场 & Workflow 编排**：支持自定义 System Prompt、挂载工具与节点开关模拟；内置演示引擎，并支持在页面右上角配置任意 OpenAI 兼容 HTTPS 大模型接口进行在线实测。
-- **架构拓展与选型决策器**：4 维度交互式选型器 + Chart.js 能力雷达图 + 主流生态官方对比卡片。
+- **架构拓展与选型决策器**：4 维度交互式选型器 + Chart.js 能力雷达图 + 8 个主流平台/框架/协议（含 MCP 与 A2A）官方对比卡片。
 - **结业考核**：8 道实战题自动评分与自定义署名电子结业证书。
 
 ## 目录结构
@@ -19,15 +39,9 @@ agent-academy/
 └── README.md
 ```
 
-## 快速推送到 GitHub 并开启 GitHub Pages
-1. 在 GitHub 新建一个空仓库（例如 `agent-academy`）。
-2. 解压本压缩包后，在项目根目录执行：
-```bash
-git init
-git add .
-git commit -m "feat: initial release of Agent Academy"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/<你的仓库名>.git
-git push -u origin main
-```
-3. 如需免费在线访问，进入仓库 **Settings → Pages**，在 **Build and deployment** 中选择 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)`，保存后即可通过 `https://<你的用户名>.github.io/<你的仓库名>/` 访问。
+## 在线预览与部署（GitHub Pages）
+进入仓库 **Settings → Pages**，在 **Build and deployment** 中选择 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)` 并保存，即可通过 GitHub Pages 免费在线访问。
+
+## 更新日志
+- **v1.1**：新增第五阶段 4 节进阶实战课程（上下文工程、Agentic UX、MCP × A2A 协同、4 套行业落地蓝图），并在架构拓展模块补充 A2A 开放协议卡片。
+- **v1.0**：发布学院风学习平台初版（4 阶段 9 讲、ReAct 模拟器、演练场与 API 接入、Workflow 编排、选型决策器与结业考核）。
