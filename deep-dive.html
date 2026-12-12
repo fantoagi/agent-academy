@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent 学院 · Track 2 深入理解 AI Agent（底层机制、脚手架工程与生产系统）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF8F4',
+            ivory: '#F3EFE6',
+            navy: {
+              DEFAULT: '#1B2A4A',
+              light: '#2A3F6E',
+              dark: '#111C33'
+            },
+            terracotta: {
+              DEFAULT: '#B85D3B',
+              light: '#D9774A',
+              soft: '#F9EFEA'
+            },
+            amberwarm: '#C97A2B',
+            pine: {
+              DEFAULT: '#2E6F4E',
+              soft: '#EAF5EF'
+            },
+            ink: '#24292F',
+            stonewarm: '#E6DFD3'
+          },
+          fontFamily: {
+            serif: ['Georgia', '"Noto Serif SC"', '"Songti SC"', '"STSong"', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F4;
+      color: #24292F;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .font-academic {
+      font-family: Georgia, "Noto Serif SC", "Songti SC", "STSong", serif;
+    }
+    .card-academic {
+      background: #FFFFFF;
+      border: 1px solid #E6DFD3;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(27, 42, 74, 0.04);
+    }
+    .nav-tab-active {
+      background-color: #1B2A4A;
+      color: #FFFFFF;
+    }
+    .lab-tab-active {
+      background-color: #B85D3B;
+      color: #FFFFFF;
+      border-color: #B85D3B;
+    }
+    .certificate-frame {
+      background: linear-gradient(135deg, #FFFDF8 0%, #F7F1E3 100%);
+      border: 6px double #1B2A4A;
+      box-shadow: 0 12px 32px rgba(27, 42, 74, 0.12);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #D5CCBC;
+      border-radius: 999px;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <!-- 顶部学院导航栏 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stonewarm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-syllabus-btn" type="button" class="lg:hidden p-2 rounded-lg border border-stonewarm text-navy hover:bg-ivory" aria-label="展开课程目录">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center shrink-0 shadow-sm relative">
+          <i data-lucide="cpu" class="w-5 h-5"></i>
+          <span class="absolute -bottom-1 -right-1 px-1 text-[9px] font-bold rounded bg-terracotta text-white leading-tight">L2+</span>
+        </div>
+        <div class="truncate">
+          <div class="font-academic font-bold text-navy text-base sm:text-lg leading-tight truncate">Agent 学院 · 进阶深潜</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Track 2 · 底层机制、脚手架工程与生产系统（14 讲）</div>
+        </div>
+      </div>
+
+      <!-- 主导航标签 -->
+      <nav id="main-nav" class="hidden md:flex items-center gap-1 bg-ivory p-1 rounded-xl border border-stonewarm">
+        <button type="button" data-view="courses" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">深度讲堂</button>
+        <button type="button" data-view="labs" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">工程实验室</button>
+        <button type="button" data-view="checklist" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">ADLC 上线清单</button>
+        <button type="button" data-view="exam" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">进阶考核</button>
+      </nav>
+
+      <!-- 右侧修读进度与双轨切换 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ivory border border-stonewarm text-xs text-navy">
+          <span class="font-medium">Track 2 进度</span>
+          <span id="header-progress-text" class="font-bold text-terracotta">0/14</span>
+        </div>
+        <button id="open-track-modal-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-terracotta/40 bg-terracotta-soft hover:bg-terracotta hover:text-white text-xs sm:text-sm font-medium text-terracotta transition-colors">
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">双轨路线 / L1</span>
+          <span class="sm:hidden">L1</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端次级导航栏 -->
+    <div class="md:hidden border-t border-stonewarm bg-ivory/70 px-3 py-1.5 flex items-center gap-1 overflow-x-auto custom-scroll">
+      <button type="button" data-view="courses" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">深度讲堂 (14)</button>
+      <button type="button" data-view="labs" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">工程实验室 (4)</button>
+      <button type="button" data-view="checklist" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">ADLC 清单</button>
+      <button type="button" data-view="exam" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap">进阶考核</button>
+    </div>
+  </header>
+
+  <!-- 移动端课程目录抽屉 -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
+    <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-navy/40 backdrop-blur-xs"></div>
+    <aside class="relative w-80 max-w-[85vw] h-full bg-parchment border-r border-stonewarm flex flex-col shadow-xl">
+      <div class="p-4 border-b border-stonewarm flex items-center justify-between bg-white">
+        <span class="font-academic font-bold text-navy">Track 2 课程大纲（14 讲）</span>
+        <button id="close-drawer-btn" type="button" class="p-1.5 rounded-lg hover:bg-ivory text-slate-600" aria-label="关闭目录">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="mobile-syllabus-list" class="p-3 overflow-y-auto custom-scroll flex-1 space-y-4"></div>
+    </aside>
+  </div>
+
+  <!-- 主体内容区 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- ==================== 视图一：深度讲堂 ==================== -->
+    <section id="view-courses" class="view-section fade-in">
+      <!-- 顶部学院横幅 -->
+      <div class="card-academic p-5 sm:p-6 mb-6 bg-gradient-to-r from-navy via-navy-light to-navy text-white border-0 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-amber-200 text-xs font-medium mb-2.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>2026-12 一手信源核查版 · 与 L1 入门课程螺旋衔接</span>
+            </div>
+            <h1 class="font-academic text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight mb-2">
+              深入理解 AI Agent：底层机制、脚手架工程与生产系统
+            </h1>
+            <p class="text-slate-200 text-sm leading-relaxed">
+              4 大模块、14 讲深度工程体系（配套中长视频总时长约 145 分钟）。从 100 行无状态循环与约束解码出发，穿透 ACI、CodeAct、AAIF 协议栈、KV Cache 经济学、双时态记忆、多智能体权衡、RLVR 与 OWASP 2026 生产安全。
+            </p>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 shrink-0">
+            <div class="bg-white/10 rounded-xl p-3 text-center">
+              <div class="text-lg sm:text-xl font-bold text-white">14 讲</div>
+              <div class="text-[11px] text-slate-200">4 大工程模块</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 text-center">
+              <div class="text-lg sm:text-xl font-bold text-amber-200">4 个</div>
+              <div class="text-[11px] text-slate-200">交互实验室</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 text-center">
+              <div id="hero-progress-pct" class="text-lg sm:text-xl font-bold text-emerald-300">0%</div>
+              <div class="text-[11px] text-slate-200">已打卡进度</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左侧大纲（桌面端） -->
+        <aside class="hidden lg:block lg:col-span-4 xl:col-span-3 card-academic p-4 sticky top-20 max-h-[calc(100vh-6.5rem)] flex flex-col">
+          <div class="mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-academic font-bold text-navy text-base">课程大纲</h2>
+              <span id="sidebar-progress-badge" class="text-xs font-semibold text-terracotta bg-terracotta-soft px-2 py-0.5 rounded-full">0 / 14</span>
+            </div>
+            <div class="w-full h-1.5 bg-ivory rounded-full overflow-hidden mb-3">
+              <div id="sidebar-progress-bar" class="h-full bg-terracotta transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="lesson-search-input" type="text" placeholder="搜索剧集、协议或关键词..." class="w-full pl-9 pr-3 py-1.5 text-xs bg-parchment border border-stonewarm rounded-lg focus:outline-none focus:border-navy" />
+            </div>
+          </div>
+          <div id="desktop-syllabus-list" class="overflow-y-auto custom-scroll pr-1 space-y-4 flex-1"></div>
+        </aside>
+
+        <!-- 右侧单讲内容区 -->
+        <article id="lesson-detail-container" class="lg:col-span-8 xl:col-span-9 space-y-5"></article>
+      </div>
+    </section>
+
+    <!-- ==================== 视图二：4 大工程实验室 ==================== -->
+    <section id="view-labs" class="view-section hidden fade-in space-y-5">
+      <div class="card-academic p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-academic text-xl font-bold text-navy">Track 2 进阶工程实验室</h2>
+            <p class="text-sm text-slate-600 mt-1">将核心论文公式与生产架构决策转化为可实时调参的交互沙盒，直击 Token 账单、可靠性剪刀差与安全边界。</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-lab="kvcache" class="lab-tab-btn px-3 py-1.5 rounded-lg border border-stonewarm text-xs sm:text-sm font-medium transition-colors">1. KV Cache 成本模拟</button>
+            <button type="button" data-lab="passk" class="lab-tab-btn px-3 py-1.5 rounded-lg border border-stonewarm text-xs sm:text-sm font-medium transition-colors">2. pass@k vs pass^k</button>
+            <button type="button" data-lab="multiagent" class="lab-tab-btn px-3 py-1.5 rounded-lg border border-stonewarm text-xs sm:text-sm font-medium transition-colors">3. 多 Agent 决策树</button>
+            <button type="button" data-lab="owasp" class="lab-tab-btn px-3 py-1.5 rounded-lg border border-stonewarm text-xs sm:text-sm font-medium transition-colors">4. OWASP 2026 防线</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 1: KV Cache -->
+      <div id="lab-kvcache" class="lab-panel card-academic p-5 sm:p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stonewarm pb-4">
+          <div>
+            <span class="text-xs font-semibold text-terracotta uppercase tracking-wider">对应 EP08 · 上下文工程与缓存经济学</span>
+            <h3 class="font-academic text-lg font-bold text-navy mt-0.5">KV Cache 前缀命中率与多轮对话账单模拟器</h3>
+          </div>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-700 cursor-pointer select-none">
+            <input id="kv-break-prefix" type="checkbox" class="rounded text-red-600 focus:ring-red-500" />
+            <span>注入动态时间戳（破坏前缀缓存）</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-4 rounded-xl bg-parchment border border-stonewarm space-y-4">
+              <div>
+                <div class="flex justify-between text-xs font-medium text-navy mb-1">
+                  <span>单次任务循环轮次 (N)</span>
+                  <span id="kv-turns-val" class="font-bold text-terracotta">15 轮</span>
+                </div>
+                <input id="kv-turns" type="range" min="2" max="30" value="15" class="w-full accent-navy" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium text-navy mb-1">
+                  <span>固定系统提示 + 工具定义前缀 (P)</span>
+                  <span id="kv-prefix-val" class="font-bold text-terracotta">8,000 tokens</span>
+                </div>
+                <input id="kv-prefix" type="range" min="1000" max="20000" step="500" value="8000" class="w-full accent-navy" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium text-navy mb-1">
+                  <span>每轮新增观察/工具返回 (D)</span>
+                  <span id="kv-delta-val" class="font-bold text-terracotta">1,200 tokens</span>
+                </div>
+                <input id="kv-delta" type="range" min="200" max="3000" step="100" value="1200" class="w-full accent-navy" />
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">基础输入单价 ($/1M)</label>
+                  <input id="kv-price" type="number" min="0.1" max="30" step="0.1" value="3.0" class="w-full px-2.5 py-1.5 text-sm bg-white border border-stonewarm rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">缓存命中折扣</label>
+                  <select id="kv-discount" class="w-full px-2.5 py-1.5 text-sm bg-white border border-stonewarm rounded-lg">
+                    <option value="0.90" selected>90% OFF (0.1x 计费)</option>
+                    <option value="0.75">75% OFF (0.25x 计费)</option>
+                    <option value="0.50">50% OFF (0.5x 计费)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-xl bg-ivory border border-stonewarm">
+                <div class="text-[11px] text-slate-500">无缓存总成本</div>
+                <div id="kv-cost-nocache" class="text-base font-bold text-navy mt-0.5">$0.000</div>
+              </div>
+              <div class="p-3 rounded-xl bg-pine-soft border border-pine/20">
+                <div class="text-[11px] text-pine">稳定前缀成本</div>
+                <div id="kv-cost-cached" class="text-base font-bold text-pine mt-0.5">$0.000</div>
+              </div>
+              <div class="p-3 rounded-xl bg-terracotta-soft border border-terracotta/20">
+                <div class="text-[11px] text-terracotta">账单降幅</div>
+                <div id="kv-savings-pct" class="text-base font-bold text-terracotta mt-0.5">0%</div>
+              </div>
+            </div>
+
+            <div id="kv-insight-box" class="p-3.5 rounded-xl bg-navy/5 border border-navy/10 text-xs text-slate-700 leading-relaxed"></div>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col">
+            <div class="text-xs font-semibold text-navy mb-2">逐轮累计输入费用对比（USD / 单次任务）</div>
+            <div class="relative h-72 w-full bg-parchment/60 rounded-xl border border-stonewarm p-3">
+              <canvas id="kv-chart"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">
+              说明：无缓存时多轮 Agent 总输入 Token 呈 O(N²) 增长（N·P + N(N−1)·D / 2）。只要 System Prompt 头部不注入秒级时间戳、动态工具顺序保持确定性，前缀缓存即可将历史上下文计费降至 0.1x。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 2: pass@k vs pass^k -->
+      <div id="lab-passk" class="lab-panel hidden card-academic p-5 sm:p-6 space-y-6">
+        <div class="border-b border-stonewarm pb-4">
+          <span class="text-xs font-semibold text-terracotta uppercase tracking-wider">对应 EP01 错误复利 &amp; EP13 评测科学</span>
+          <h3 class="font-academic text-lg font-bold text-navy mt-0.5">Demo 幻觉 vs 生产现实：pass@k 与 pass^k 剪刀差实验室</h3>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-4 rounded-xl bg-parchment border border-stonewarm space-y-4">
+              <div>
+                <div class="flex justify-between text-xs font-medium text-navy mb-1">
+                  <span>单次任务独立成功率 (p)</span>
+                  <span id="pk-p-val" class="font-bold text-terracotta">70%</span>
+                </div>
+                <input id="pk-p" type="range" min="10" max="99" value="70" class="w-full accent-navy" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium text-navy mb-1">
+                  <span>采样 / 连续服务次数 (k)</span>
+                  <span id="pk-k-val" class="font-bold text-terracotta">3 次</span>
+                </div>
+                <input id="pk-k" type="range" min="1" max="10" value="3" class="w-full accent-navy" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium text-navy mb-1">
+                  <span>单任务串联工具步数 (s · 错误复利演示)</span>
+                  <span id="pk-s-val" class="font-bold text-terracotta">5 步</span>
+                </div>
+                <input id="pk-s" type="range" min="1" max="15" value="5" class="w-full accent-navy" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-xl bg-pine-soft border border-pine/20">
+                <div class="text-[11px] text-pine">pass@k（Demo）</div>
+                <div id="pk-pass-at" class="text-lg font-bold text-pine mt-0.5">97.3%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-terracotta-soft border border-terracotta/20">
+                <div class="text-[11px] text-terracotta">pass^k（生产）</div>
+                <div id="pk-pass-pow" class="text-lg font-bold text-terracotta mt-0.5">34.3%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-ivory border border-stonewarm">
+                <div class="text-[11px] text-slate-600">s 步串联零错率</div>
+                <div id="pk-chain" class="text-lg font-bold text-navy mt-0.5">16.8%</div>
+              </div>
+            </div>
+
+            <div id="pk-verdict-box" class="p-3.5 rounded-xl border text-xs leading-relaxed"></div>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col">
+            <div class="text-xs font-semibold text-navy mb-2">k = 1 到 10 次下的 pass@k 与 pass^k 分化曲线</div>
+            <div class="relative h-72 w-full bg-parchment/60 rounded-xl border border-stonewarm p-3">
+              <canvas id="pk-chart"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">
+              公式：pass@k = 1 − (1 − p)ᵏ 衡量“跑 k 次至少成功 1 次（适合离线代码生成/选优）”；pass^k = pᵏ 衡量“连续 k 次全部成功（面向客户的真实生产 SLA）”。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 3: Multi-Agent Spawn-vs-Stay -->
+      <div id="lab-multiagent" class="lab-panel hidden card-academic p-5 sm:p-6 space-y-6">
+        <div class="border-b border-stonewarm pb-4">
+          <span class="text-xs font-semibold text-terracotta uppercase tracking-wider">对应 EP11 · 多智能体协同深潜</span>
+          <h3 class="font-academic text-lg font-bold text-navy mt-0.5">Spawn-vs-Stay 五问架构决策树</h3>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div id="ma-questions" class="lg:col-span-7 space-y-3"></div>
+          <div class="lg:col-span-5 space-y-4">
+            <div id="ma-result-card" class="p-5 rounded-xl border-2 transition-all"></div>
+            <div class="p-4 rounded-xl bg-ivory border border-stonewarm text-xs text-slate-700 space-y-2 leading-relaxed">
+              <div class="font-bold text-navy flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-4 h-4 text-terracotta"></i>
+                <span>一手工程基准对照</span>
+              </div>
+              <p><strong>Anthropic Research（并行广度研究）</strong>：Opus 4 主控 + Sonnet 4 并行子智能体比单 Opus 4 提升 <strong>90.2%</strong>，但 Token 消耗约为普通对话的 <strong>~15x</strong>（单 Agent 约 4x）。</p>
+              <p><strong>Cognition（串行强耦合编码）</strong>：子智能体间丢失隐式决策上下文会导致架构冲突，默认应优先使用单主线程 + 清晰状态压缩。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 4: OWASP Agentic 2026 -->
+      <div id="lab-owasp" class="lab-panel hidden card-academic p-5 sm:p-6 space-y-6">
+        <div class="border-b border-stonewarm pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold text-terracotta uppercase tracking-wider">对应 EP14 · OWASP Top 10 for Agentic Applications (2026)</span>
+            <h3 class="font-academic text-lg font-bold text-navy mt-0.5">十类智能体生产风险与四道防线覆盖演练</h3>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ivory border border-stonewarm text-xs font-semibold text-navy">
+            <span>当前防线拦截覆盖：</span>
+            <span id="owasp-coverage-score" class="text-terracotta font-bold">0 / 10</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 space-y-3">
+            <div class="text-xs font-bold text-navy uppercase tracking-wider">开关你的生产防线（4 Gates）</div>
+            <div id="owasp-gates-list" class="space-y-2.5"></div>
+            <div id="owasp-summary-box" class="p-3.5 rounded-xl bg-parchment border border-stonewarm text-xs text-slate-700 leading-relaxed"></div>
+          </div>
+          <div class="lg:col-span-8">
+            <div class="text-xs font-bold text-navy uppercase tracking-wider mb-2.5">ASI01–ASI10 风险矩阵（点击查看攻击案例与缓解措施）</div>
+            <div id="owasp-risks-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图三：ADLC 12 项上线检查清单 ==================== -->
+    <section id="view-checklist" class="view-section hidden fade-in space-y-5">
+      <div class="card-academic p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold text-terracotta uppercase tracking-wider">对应 EP14 · Agent Development Lifecycle</span>
+          <h2 class="font-academic text-xl font-bold text-navy mt-0.5">生产级 Agent 上线 12 项硬核检查清单</h2>
+          <p class="text-sm text-slate-600 mt-1">覆盖 Prototype → Offline Regression → Shadow/Canary → Online Trace-to-Eval 四大阶段，勾选后可一键导出 Markdown 验收单。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="px-3 py-1.5 rounded-lg bg-ivory border border-stonewarm text-xs font-semibold text-navy">
+            已通过：<span id="adlc-count" class="text-pine font-bold">0/12</span>
+          </div>
+          <button id="copy-adlc-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-navy text-white hover:bg-navy-light text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>复制 Markdown 验收单</span>
+          </button>
+          <button id="reset-adlc-btn" type="button" class="px-3 py-1.5 rounded-lg border border-stonewarm bg-white hover:bg-ivory text-xs sm:text-sm text-slate-600">重置</button>
+        </div>
+      </div>
+
+      <div id="adlc-stages-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ==================== 视图四：Track 2 进阶结业考核 ==================== -->
+    <section id="view-exam" class="view-section hidden fade-in space-y-6">
+      <div class="card-academic p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold text-terracotta uppercase tracking-wider">Track 2 工程能力认证</span>
+          <h2 class="font-academic text-xl font-bold text-navy mt-0.5">进阶工程结业考核（8 道实战题）</h2>
+          <p class="text-sm text-slate-600 mt-1">涵盖循环底层、Checkpoint、ACI/CodeAct、KV Cache、双时态记忆、多 Agent、RLVR 与 OWASP 2026。得分 ≥ 75 分可解锁电子结业证书。</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="cert-name-input" type="text" placeholder="输入证书署名（如：张三）" class="px-3 py-1.5 text-sm bg-parchment border border-stonewarm rounded-lg focus:outline-none focus:border-navy w-48" />
+        </div>
+      </div>
+
+      <div id="exam-questions-container" class="space-y-4"></div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="submit-exam-btn" type="button" class="px-6 py-2.5 rounded-xl bg-navy text-white hover:bg-navy-light font-medium text-sm shadow-sm transition-colors">提交答卷并评分</button>
+        <button id="reset-exam-btn" type="button" class="px-4 py-2.5 rounded-xl border border-stonewarm bg-white hover:bg-ivory text-slate-700 text-sm font-medium">重新作答</button>
+      </div>
+
+      <div id="exam-result-container" class="hidden"></div>
+    </section>
+  </main>
+
+  <!-- 双轨路线 / 返回 L1 弹窗 -->
+  <div id="track-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="track-modal-backdrop" class="absolute inset-0 bg-navy/50 backdrop-blur-xs"></div>
+    <div class="relative bg-white rounded-2xl border border-stonewarm max-w-lg w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-academic text-lg font-bold text-navy">Agent 学院 · 双轨学习路线</h3>
+        <button id="close-track-modal-btn" type="button" class="p-1.5 rounded-lg hover:bg-ivory text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="p-4 rounded-xl bg-ivory border border-stonewarm">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-navy">Track 1 · 产品与应用入门版（L1）</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-white text-slate-600 border border-stonewarm">5 阶段 · 13 讲</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">面向产品经理与业务落地者：五要素架构、System Prompt、ReAct 模拟器、产品工具箱与行业蓝图。</p>
+          <a id="l1-portal-link" href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-medium hover:bg-navy-light">
+            <span>前往 Track 1（L1 入门版）</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+        <div class="p-4 rounded-xl bg-terracotta-soft border border-terracotta/30">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-terracotta">Track 2 · 底层机制与工程深潜（L2–L3 · 当前页面）</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-terracotta text-white">4 模块 · 14 讲</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">面向想穿透黑盒的架构师、工程师与资深产品：100 行底层循环、Checkpoint、ACI/CodeAct、AAIF 协议栈、KV Cache、Harness、记忆工程、多 Agent 权衡、RLVR、评测科学与 OWASP 2026。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 轻提示 -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-navy text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">操作成功</span>
+  </div>
+
+  <footer class="border-t border-stonewarm bg-white mt-10 py-5 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Agent 学院 Track 2 · 《深入理解 AI Agent》配套交互式学习站（v2.0）</span>
+      <span>数据基准：2026-12 一手论文与官方工程文档核查</span>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== 1. 14 讲核查课件数据 ====================
+    const MODULES = [
+      { id: 'M1', name: '模块一：底层机制与工程可靠性', range: 'EP01–EP03' },
+      { id: 'M2', name: '模块二：脚手架、工具与协议栈', range: 'EP04–EP07' },
+      { id: 'M3', name: '模块三：上下文、记忆与多智能体', range: 'EP08–EP11' },
+      { id: 'M4', name: '模块四：演进、评测与生产终局', range: 'EP12–EP14' }
+    ];
+
+    const LESSONS = [
+      {
+        id: 'EP01',
+        module: 'M1',
+        duration: '9.8 min',
+        chars: 2696,
+        title: '从确定性工作流到自主 Agent：架构谱系与错误复利定律',
+        thesis: '并非所有 AI 应用都需要高度自主的 Agent；当串联步数上升时，单步 95% 的准确率会在 10 步后坍缩到 59.9%。',
+        pitfall: '避坑警示：把原本用 3 步确定性 Workflow 就能 99% 稳定解决的业务硬塞给开放循环 Agent，换来的是不可控延迟与指数级错误累积。',
+        points: [
+          '区分 Anthropic 提出的 Workflows（代码编排固定控制流）与 Agents（模型动态决定工具与循环终止）两大谱系。',
+          '错误复利定律：P_total = pˢ。每多一次开放决策，不仅增加延迟，还放大上下文漂移风险。',
+          '工程第一原则：先从单次 LLM 调用 + 检索起步，只有任务路径无法预先穷举时才引入自主循环。'
+        ],
+        matrix: [
+          ['架构形态', '控制流归属', '典型适用场景'],
+          ['Prompt Chaining / Routing', '确定性代码', '固定 SOP、客服意图分流、文档摘要'],
+          ['Evaluator-Optimizer', '有界反馈循环', '代码审查、文案合规润色'],
+          ['Autonomous Agent', '模型自主决策', '开放式科研检索、复杂跨文件 Debug']
+        ],
+        sources: [
+          { label: 'Anthropic: Building Effective Agents', url: 'https://www.anthropic.com/engineering/building-effective-agents' }
+        ],
+        quiz: {
+          q: '若一个 Agent 每步工具调用的独立成功率为 90%，在没有任何校验与重试的情况下，连续执行 5 步全部无错的概率约为多少？',
+          options: ['90.0%', '72.9%', '59.0%', '45.0%'],
+          answer: 2,
+          explain: '按错误复利定律 0.9⁵ = 0.59049 ≈ 59.0%，这就是为什么必须限制无效步数并加入验证门禁。'
+        }
+      },
+      {
+        id: 'EP02',
+        module: 'M1',
+        duration: '10.4 min',
+        chars: 2882,
+        title: '掀开最底层：无状态模型如何变成 Agent',
+        thesis: 'LLM 本身完全无状态；所谓 Agent 运转，本质上是一个约 100 行的 while 循环，持续把工具执行结果追加进 messages 数组并重新发给模型。',
+        pitfall: '避坑警示：迷信黑盒框架封装而不懂底层报文演化，一旦线上出现死循环、JSON 格式崩坏或 tool_call_id 错位就会完全束手无策。',
+        points: [
+          '极简循环三要素：不断增长的 `messages[]`、工具 Schema 声明、以及检测 `stop_reason === "tool_use"` 的分支分发器。',
+          '约束解码（Constrained Decoding / Structured Outputs）：在 Token 采样层用 FSM/CFG 掩码屏蔽非法语法，将结构化 JSON 合规率推向 100%。',
+          '必须配齐硬性终止熔断器（`max_turns`、Token 预算上限与重复调用检测），防止 Agent 在报错中无限空转烧钱。'
+        ],
+        matrix: [
+          ['机制层', '核心职责', '常见故障模式'],
+          ['Messages 报文栈', '承载 system / user / assistant / tool 全量状态', '缺少对应 tool_result 导致 API 400 报错'],
+          ['约束解码', 'Token 级语法掩码保障合法 JSON', 'Schema 过于复杂导致首字编译延迟升高'],
+          ['循环熔断器', '步数、耗时、重复工具调用拦截', '无上限重试导致单次请求账单飙升']
+        ],
+        sources: [
+          { label: 'OpenAI Structured Outputs Guide', url: 'https://platform.openai.com/docs/guides/structured-outputs' },
+          { label: 'Anthropic Tool Use Spec', url: 'https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview' }
+        ],
+        quiz: {
+          q: '为什么底层 API 要求每条 assistant 返回的 tool_use 后面必须紧跟对应 ID 的 tool_result？',
+          options: ['为了压缩 Token', 'LLM 是无状态的，必须通过完整配对报文重建执行因果链', '仅用于前端展示图标', '为了绕过速率限制'],
+          answer: 1,
+          explain: '模型每次推理都只看传入的 messages 数组，缺失或错配 tool_call_id 会破坏协议状态机并触发接口校验失败。'
+        }
+      },
+      {
+        id: 'EP03',
+        module: 'M1',
+        duration: '10.4 min',
+        chars: 2884,
+        title: '状态机与工程可靠性：Checkpoint、异步挂起与幂等防重',
+        thesis: '玩具脚本死于一次网络抖动；生产级 Agent 必须把每步状态持久化为 Checkpoint，支持跨天人工审批挂起与严格幂等重试。',
+        pitfall: '避坑警示：在未做幂等键（Idempotency Key）保护的支付/发邮件工具上直接做网络重试，极易造成重复扣款或连发多封客户邮件。',
+        points: [
+          'Durable Execution（持久化执行）：将 Agent 视为显式状态机，每步写盘 Checkpoint，进程崩溃后从断点而非第 1 步恢复。',
+          'Human-in-the-Loop（HITL）跨天挂起：遇到高危写操作时序列化状态并释放计算线程，待审批回调后再唤醒继续执行。',
+          '区分读操作（天然幂等）与写操作（需绑定业务幂等键 + 事务日志），把副作用与模型推理彻底解耦。'
+        ],
+        matrix: [
+          ['可靠性原语', '解决的工程痛点', '代表实现思路'],
+          ['Checkpoint 断点', '进程重启/超时后无需重跑前面步骤', '每步写入 thread_id + step_id 快照'],
+          ['异步中断挂起', '人工审批耗时数小时甚至数天', 'Interrupt 释放 Worker，回调 Resume'],
+          ['幂等键防重', '网络超时重试导致重复下单/退款', 'tool_call_id 派生业务幂等键']
+        ],
+        sources: [
+          { label: 'LangGraph Persistence & Checkpointers', url: 'https://langchain-ai.github.io/langgraph/concepts/persistence/' },
+          { label: 'Temporal Durable Execution for AI', url: 'https://temporal.io/use-cases/ai' }
+        ],
+        quiz: {
+          q: '当 Agent 调用“向客户发送退款通知邮件”接口发生网络超时时，最安全的工程处理方式是什么？',
+          options: ['立刻无限重试直到返回 200', '直接跳过并告诉用户已成功', '基于业务幂等键查询投递状态后再决定是否重发', '清空上下文重跑整个对话'],
+          answer: 2,
+          explain: '发邮件/退款属于不可逆外部副作用，必须依赖幂等键或状态查询确认，避免盲目重试引发重复执行。'
+        }
+      },
+      {
+        id: 'EP04',
+        module: 'M2',
+        duration: '10.1 min',
+        chars: 2788,
+        title: 'ACI 接口工程与 Agentic RAG',
+        thesis: '为人类设计的 REST API 往往对模型极不友好；优秀的 ACI（Agent-Computer Interface）能把工具调用失误率砍掉一半以上。',
+        pitfall: '避坑警示：直接把 200 个微服务 Swagger 接口原封不动塞进 tools 数组，不仅撑爆上下文，还会让模型在模糊参数间频繁选错工具。',
+        points: [
+          'ACI 设计三铁律：语义清晰的少而精工具、带示例与边界约束的参数描述、以及“可引导自纠”的结构化错误信息。',
+          'Poka-Yoke（防呆设计）：例如文件编辑工具改用绝对路径与唯一上下文锚点，消除相对路径漂移与行号错位。',
+          'Agentic RAG：从静态单次向量 Top-K 升级为模型自主改写查询、混合检索（BM25+向量+元数据过滤）与按需翻页深读。'
+        ],
+        matrix: [
+          ['维度', '传统 API / 静态 RAG', 'ACI / Agentic RAG'],
+          ['报错返回', '500 Internal Error / 裸堆栈', '明确指出缺哪个字段及合法枚举值'],
+          ['大结果处理', '一次性倾倒 50KB JSON 撑爆窗口', '分页游标 + 摘要预览 + 按需拉取'],
+          ['检索策略', '固定切块 + 单次 Top-5', '自主拆解子问题 + 混合检索 + 交叉验证']
+        ],
+        sources: [
+          { label: 'SWE-agent: Agent-Computer Interfaces (NeurIPS 2024)', url: 'https://arxiv.org/abs/2405.15793' },
+          { label: 'Anthropic: Writing Effective Tools for Agents', url: 'https://www.anthropic.com/engineering/writing-tools-for-agents' }
+        ],
+        quiz: {
+          q: '以下哪项最符合 SWE-agent 倡导的 ACI（Agent-Computer Interface）设计原则？',
+          options: ['把所有底层数据库表暴露给模型写裸 SQL', '工具报错时只返回 HTTP 400', '返回带具体修正建议的结构化报错，并对长输出做截断与分页', '一次性注册 100 个细粒度小工具'],
+          answer: 2,
+          explain: '可操作的错误提示与有界分页输出能让模型在下一轮快速自纠，同时避免上下文被海量噪音污染。'
+        }
+      },
+      {
+        id: 'EP05',
+        module: 'M2',
+        duration: '9.9 min',
+        chars: 2736,
+        title: 'CodeAct 与沙盒执行：为什么一个终端常胜过 50 个写死 API？',
+        thesis: '代码是图灵完备的通用行动语言——当任务涉及多步数据清洗、循环聚合与条件分支时，让 Agent 在隔离沙盒里写 Python/Bash 执行，远比反复调用 JSON 工具更准更省。',
+        pitfall: '避坑警示：在宿主机直接用 `exec()` 跑模型生成的代码等同于开放远程代码执行（RCE）漏洞；沙盒隔离是不可妥协的底线。',
+        points: [
+          'CodeAct（ICML 2024）：单次代码块即可把过滤、计算、画图与错误处理合并在一轮推理中完成，大幅减少往返轮次与 Token 开销。',
+          '三层沙盒选型：轻量容器（Docker，共享内核风险高）→ 强隔离微虚拟机（Firecracker / gVisor / E2B）→ 浏览器/WASM 沙盒。',
+          '网络出站白名单、只读文件系统挂载与 CPU/内存/超时配额，是防止沙盒逃逸与资源耗尽的标配。'
+        ],
+        matrix: [
+          ['行动范式', '优势', '主要边界'],
+          ['JSON Tool Calling', 'Schema 强约束、适合高危业务写接口', '难以表达循环/聚合，多步往返贵'],
+          ['CodeAct + 微虚拟机', '组合表达力极强、可直接验证计算结果', '需维护强隔离沙盒与依赖镜像']
+        ],
+        sources: [
+          { label: 'Executable Code Actions Elicit Better LLM Agents (ICML 2024)', url: 'https://arxiv.org/abs/2402.01030' },
+          { label: 'E2B Firecracker Sandbox Architecture', url: 'https://e2b.dev/docs' }
+        ],
+        quiz: {
+          q: '在多租户生产环境中运行 CodeAct 沙盒时，为什么业界普遍偏好 Firecracker 微虚拟机或 gVisor 而非裸 Docker 容器？',
+          options: ['微虚拟机启动要 10 分钟更稳重', '裸容器与宿主机共享 Linux 内核，存在内核提权逃逸风险', 'Docker 不支持运行 Python', '微虚拟机不需要配置内存上限'],
+          answer: 1,
+          explain: '执行不可信的 AI 生成代码必须防范内核级逃逸，微虚拟机（KVM）或用户态内核（gVisor）提供了独立内核隔离边界。'
+        }
+      },
+      {
+        id: 'EP06',
+        module: 'M2',
+        duration: '10.2 min',
+        chars: 2803,
+        title: '走出 API：GUI Computer Use 与全双工语音交互',
+        thesis: '当遗留系统没有 API 时，GUI Agent 通过视觉+无障碍树接管屏幕；而在电话与实时语音场景下，工程核心从“准确率”变成了“毫秒级端到端延迟与打断（Barge-in）”。',
+        pitfall: '避坑警示：用传统 ASR→LLM→TTS 串行级联硬凑语音客服，往往产生 2–4 秒静默延迟与“抢话打不断”的灾难体验。',
+        points: [
+          'GUI 定位双路线：纯像素坐标预测（通用但怕分辨率偏移）vs DOM / Accessibility Tree 混合定位（更稳但依赖系统暴露）。',
+          '语音架构演进：级联流水线（可控、易插业务工具与合规审计）vs 原生语音多模态 Speech-to-Speech（低延迟、保留语气情绪）。',
+          '全双工关键工程：端点检测（VAD + 语义判停 Turn Detection）、流式 TTS 帧级打断清空缓冲，以及回声消除（AEC）。'
+        ],
+        matrix: [
+          ['交互模态', '核心工程指标', '关键稳定性手段'],
+          ['GUI Computer Use', '坐标点击命中率、长链路防漂移', '动作后截图校验 + DOM 锚点回退'],
+          ['全双工语音 Agent', '首字响应延迟 (<500ms)、打断灵敏度', '语义 Turn Detection + 流式缓冲即时清空']
+        ],
+        sources: [
+          { label: 'Anthropic Computer Use Reference', url: 'https://docs.anthropic.com/en/docs/agents-and-tools/computer-use' },
+          { label: 'OpenAI Realtime API Guide', url: 'https://platform.openai.com/docs/guides/realtime' }
+        ],
+        quiz: {
+          q: '在全双工语音外呼/客服 Agent 中，仅靠传统音量阈值 VAD（语音活动检测）最容易出现什么问题？',
+          options: ['无法识别中文', '用户思考停顿 0.5 秒就被误判说完并抢话，或背景噪声误触发打断', '会显著降低音频采样率', '会导致电话立刻挂断'],
+          answer: 1,
+          explain: '纯声学 VAD 不懂语义完整性，生产级系统需要结合语义 Turn Detection 区分“思考停顿”与“话轮结束”。'
+        }
+      },
+      {
+        id: 'EP07',
+        module: 'M2',
+        duration: '10.3 min',
+        chars: 2838,
+        title: 'AAIF 协议栈：MCP、Skills 与 A2A 三大开放标准',
+        thesis: 'Agent 生态正在告别 M × N 烟囱式胶水代码：MCP 统一“Agent 连工具/数据”，Skills 封装“可复用的按需专业方法论”，A2A 规范“跨组织 Agent 间协作”。',
+        pitfall: '避坑警示：把 MCP 当成多 Agent 通信协议，或把几十个完整技能文档一股脑全量塞进 System Prompt，都会导致架构职责错配与上下文爆炸。',
+        points: [
+          'MCP（Model Context Protocol）：基于 JSON-RPC 2.0 的客户端-服务端协议，标准化暴露 Tools、Resources 与 Prompts，支持 Streamable HTTP 与 OAuth 2.1。',
+          'Skills（渐进式披露）：启动时仅加载轻量名称与描述（几十 Token），命中任务时再按需读取完整指令与脚本，兼顾能力广度与窗口节俭。',
+          'A2A（Agent2Agent）：通过 Agent Card 发现能力、基于 Task 生命周期支持长耗时异步协作，解决跨团队/跨厂商 Agent 互联。'
+        ],
+        matrix: [
+          ['协议 / 规范', '连接对象', '核心抽象'],
+          ['MCP', 'Agent ↔ 工具 / 数据源', 'Tools / Resources / Prompts (JSON-RPC)'],
+          ['Agent Skills', 'Agent ↔ 领域 SOP / 脚本资产', '元数据索引 + 按需加载 SKILL.md'],
+          ['A2A', 'Agent ↔ 外部独立 Agent', 'Agent Card + 异步 Task 状态流']
+        ],
+        sources: [
+          { label: 'Model Context Protocol Specification', url: 'https://modelcontextprotocol.io/specification' },
+          { label: 'Agent2Agent (A2A) Protocol', url: 'https://a2a-protocol.org/' }
+        ],
+        quiz: {
+          q: 'MCP、Skills 与 A2A 在现代 Agent 架构中最清晰的分工边界是什么？',
+          options: ['三者功能完全重合，选一个即可', 'MCP 连工具数据、Skills 按需加载领域工作流、A2A 负责跨 Agent 异步协作', 'A2A 用来调本地 Python 脚本，MCP 用来发邮件', 'Skills 只能用于图像生成'],
+          answer: 1,
+          explain: '垂直工具接入看 MCP，方法论渐进式加载看 Skills，水平跨智能体任务委派看 A2A，三层互补而非互相替代。'
+        }
+      },
+      {
+        id: 'EP08',
+        module: 'M3',
+        duration: '10.5 min',
+        chars: 2904,
+        title: '上下文工程与缓存经济学',
+        thesis: '百万 Token 窗口不等于百万 Token 有效注意力；上下文腐化（Context Rot）会让模型越塞越傻，而破坏前缀缓存会让多轮账单暴涨 5–10 倍。',
+        pitfall: '避坑警示：在 System Prompt 第一行写入精确到秒的 `current_time`，会让每轮请求的前缀哈希全部失效，直接损失 90% 的 KV Cache 折扣。',
+        points: [
+          '上下文四类治理动作：Write（外化到文件系统/草稿本）、Select（按需检索）、Compress（结构化摘要压缩）、Isolate（子任务独立窗口）。',
+          '前缀缓存黄金法则：保持 System Prompt 与工具定义字节级稳定，动态状态与时间戳放在消息末尾而非头部。',
+          '实测表明，长上下文中的无关干扰项与早期失败尝试会显著拉低推理精度——清理噪音比盲目加长窗口更有效。'
+        ],
+        matrix: [
+          ['常见坏习惯', '真实代价', '工程替代方案'],
+          ['头部注入秒级时间戳', 'KV Cache 命中率归零', '按天粒度固定或放到最新 user 消息'],
+          ['工具返回整页 HTML 塞进历史', 'Token 爆炸 + 注意力稀释', '存为文件只把摘要与路径写回上下文'],
+          ['保留 20 轮报错重试记录', '模型被旧错误锚定继续犯错', '压缩为“已排除原因 + 当前状态”']
+        ],
+        sources: [
+          { label: 'Anthropic: Effective Context Engineering for AI Agents', url: 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents' },
+          { label: 'Manus: Context Engineering Lessons', url: 'https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus' }
+        ],
+        quiz: {
+          q: '以下哪种做法会直接导致多轮 Agent 对话中的 Prompt Caching（KV Cache 前缀缓存）大面积失效？',
+          options: ['把固定不变的工具 Schema 放在最前面', '在 System Prompt 开头插入每秒变化的精确时间戳', '只把最新一轮工具返回追加到 messages 末尾', '保持对话历史前序消息只追加不改写'],
+          answer: 1,
+          explain: '前缀缓存依赖 Token 序列前缀完全匹配，头部任何 1 个 Token 变动都会导致其后全部内容缓存未命中。'
+        }
+      },
+      {
+        id: 'EP09',
+        module: 'M3',
+        duration: '10.3 min',
+        chars: 2846,
+        title: '长运行 Agent 脚手架（Harness）工程',
+        thesis: '同一个底座模型，换一套精心设计的 Harness 脚手架，复杂工程任务的成功率可以跃升数倍——核心在于把“跨越上下文窗口的工作状态”外化为持久化进度账本。',
+        pitfall: '避坑警示：指望 Agent 在单个超长对话里一口气写完整个系统，结果半途上下文耗尽、忘记已改文件，陷入反复推翻自己代码的死循环。',
+        points: [
+          'Initializer + Coding/Worker 双阶段模式：首轮先建立功能清单 JSON、测试基线与进度日志，后续每轮开机先读盘对齐现场再推进单点任务。',
+          '验证闭环强制化：每次改动必须跑真实单测/构建/浏览器自检，用客观退出码而非模型“自我感觉良好”决定是否打勾。',
+          'Git 作为天然回滚安全网：小步提交清晰 Commit，一旦改坏可瞬时 `git reset` 恢复干净现场。'
+        ],
+        matrix: [
+          ['Harness 组件', '核心作用', '缺失时的典型故障'],
+          ['结构化进度清单', '跨窗口追踪完成度与剩余项', '重复劳动或遗漏关键需求'],
+          ['自动化验收探针', '用测试/编译结果提供硬反馈', '模型声称“已修复”实则报错'],
+          ['阶段性压缩/交接', '窗口接近阈值前无损接力', '超限截断丢失核心架构决策']
+        ],
+        sources: [
+          { label: 'Anthropic: Effective Harnesses for Long-Running Agents', url: 'https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents' }
+        ],
+        quiz: {
+          q: '在 Anthropic 的长运行 Agent 脚手架实践中，为什么要在初始化阶段先生成结构化的功能验收清单文件？',
+          options: ['为了让代码仓库文件数看起来更多', '避免模型在跨窗口接力时忘记目标，或过早宣布整体任务已完成', '为了替代 Git 版本控制', '为了提高模型温度参数'],
+          answer: 1,
+          explain: '外化的结构化清单让每一轮新启动的上下文都能明确“已完成什么、下一个验证项是什么”，有效克制过早收尾幻觉。'
+        }
+      },
+      {
+        id: 'EP10',
+        module: 'M3',
+        duration: '10.7 min',
+        chars: 2950,
+        title: '记忆工程深潜：跨周期持久化记忆',
+        thesis: '把所有历史聊天无脑塞进向量库，时间一长必然出现新旧事实打架；生产级记忆必须具备提取巩固、时态失效与租户隔离能力。',
+        pitfall: '避坑警示：用户半年前说“我住北京”，上周搬到上海，纯向量库检索常同时召回两条记录让模型精神分裂。',
+        points: [
+          '三大主流路线对比：Mem0（提取优先的 Vector+Graph+KV 混合分层）、Zep Graphiti（双时态知识图谱 `valid_at`/`invalid_at` 不可变追加+失效）、Letta/MemGPT（OS 级 Core/Archival 分页换入换出）。',
+          '学术评测基准：LoCoMo（2024）与 LongMemEval（ICLR 2025）重点检验跨会话信息更新、时序推理与知识拒答能力。',
+          '工程底线：记忆写入走异步巩固管道不阻塞主响应；Day-1 强制按 `tenant_id / user_id` 物理或逻辑硬隔离并支持遗忘删除。'
+        ],
+        matrix: [
+          ['记忆框架', '核心数据模型', '处理“事实更新”的方式'],
+          ['Mem0', 'Hybrid (Vector + Graph + KV)', '提取新事实后由 LLM 决定 ADD/UPDATE/DELETE'],
+          ['Zep (Graphiti)', '双时态知识图谱', '保留历史边并标记 `invalid_at`，追加新有效边'],
+          ['Letta (MemGPT)', 'OS 级 Core + Archival 分页', '模型主动调用内存工具读写与检索']
+        ],
+        sources: [
+          { label: 'Mem0 vs Zep vs Letta Architecture Comparison', url: 'https://coworker.ai/blog/mem0-vs-zep-vs-letta' },
+          { label: 'LongMemEval (ICLR 2025) & LoCoMo Benchmarks', url: 'https://renue.co.jp/posts/ai-agent-memory-mem0-zep-letta-langmem-locomo-benchmark-2026' }
+        ],
+        quiz: {
+          q: 'Zep Graphiti 的“双时态知识图谱”如何优雅解决用户偏好或状态随时间变化的问题？',
+          options: ['直接覆盖删除所有历史记录', '把旧关系标记 `invalid_at` 失效时间并追加带 `valid_at` 的新关系', '只保留最近 3 条聊天记录', '禁止更新任何历史记忆'],
+          answer: 1,
+          explain: '不可变追加 + 失效时间戳既保证了当前状态查询准确，又保留了可审计的历史时间线。'
+        }
+      },
+      {
+        id: 'EP11',
+        module: 'M3',
+        duration: '10.6 min',
+        chars: 2923,
+        title: '多智能体协同深潜：何时提效九成，何时千万别用？',
+        thesis: '多 Agent 不是免费午餐：它在可并行分解的广度探索任务上能带来质变，但在强耦合串行任务上只会放大上下文割裂与成本。',
+        pitfall: '避坑警示：给一个简单单人可完成的开发任务硬拆“产品经理/架构师/程序员/测试”四个 Agent 互相扯皮，Token 飙升 15 倍却产出支离破碎的代码。',
+        points: [
+          'Anthropic Multi-Agent Research 实证：Opus 4 主控 + Sonnet 4 并行子智能体比单 Opus 4 提升 90.2%，Token 消耗量解释了约 80% 的性能方差，总开销约普通对话的 15x。',
+          'Cognition 忠告（Don\'t Build Multi-Agents）：紧密耦合的串行决策中，子智能体看不到彼此的隐式上下文，极易产生互相冲突的修改。',
+          '四要素派单契约：明确目标、输出格式、工具/检索边界、停止条件；大产物通过共享工作区（文件/对象存储）引用传递而非全文抄送。'
+        ],
+        matrix: [
+          ['场景特征', '推荐架构', '核心原因'],
+          ['广度研究 / 多源并行查证', 'Orchestrator + 并行 Subagents', '子任务可独立压缩上下文，显著提升召回'],
+          ['跨文件紧耦合重构 / 连续对话', '单 Agent + 清晰工具集', '共享完整决策轨迹，避免信息衰减'],
+          ['高危权限隔离（如只读 vs 写库）', '最小权限隔离 Subagent', '通过物理边界限制 prompt 注入波及面']
+        ],
+        sources: [
+          { label: 'Single-Agent vs Multi-Agent Trade-offs', url: 'https://rightagent.ai/blog/single-agent-vs-multi-agent-systems' },
+          { label: 'Subagent Patterns: Spawn vs Stay', url: 'https://dikrana.dev/blog/subagent-patterns-spawn-vs-stay/' }
+        ],
+        quiz: {
+          q: '根据 Anthropic 多智能体研究系统的公开数据，多智能体模式通常在什么条件下最值得投入约 15x 的 Token 成本？',
+          options: ['简单闲聊问答', '高价值、可并行拆解且单上下文窗口装不下的广度研究任务', '任何写代码任务', '对延迟要求 <200ms 的实时客服'],
+          answer: 1,
+          explain: '多 Agent 实质是用并行上下文容量与额外 Token 换取高价值复杂研究任务的覆盖深度与准确率。'
+        }
+      },
+      {
+        id: 'EP12',
+        module: 'M4',
+        duration: '10.7 min',
+        chars: 2940,
+        title: '规划、RLVR 与变薄的脚手架',
+        thesis: '随着测试时计算扩展与可验证奖励强化学习（RLVR）成熟，模型正在内化搜索、纠错与规划能力；外部脚手架必须顺应 Bitter Lesson 持续做减法。',
+        pitfall: '避坑警示：把大量脆弱的“Prompt 思维链微操补丁”写死在框架里，模型每升一个大版本，这些补丁不仅失效还会拖累原生推理能力。',
+        points: [
+          'Verifier\'s Law（Jason Wei）：凡是能自动化、低成本客观验证结果的任务（代码单测、数学证明、SQL 校验），都将迅速被 RLVR 规模化攻克。',
+          '多轮 Agentic RL 演进：从单轮推理走向 Search-R1（学会边想边搜）、SWE-RL（真实代码库修复）与 HarnessRL（模型与脚手架联合优化）。',
+          'Thinning Harness（变薄的脚手架）：果断删除教模型“怎么一步步想”的微操补丁，只留下模型永远替代不了的基础设施——强隔离沙盒、持久化状态、鉴权边界与客观验证器。'
+        ],
+        matrix: [
+          ['脚手架层内容', '演进趋势', '工程决策'],
+          ['硬编码 CoT 模板 / 脆弱格式解析', '迅速过时（模型内化）', '定期清理删除，释放原生能力'],
+          ['安全沙盒 / 鉴权 / Checkpoint / Verifier', '长期不可替代', '持续加固，作为核心工程护城河']
+        ],
+        sources: [
+          { label: 'Jason Wei: Asymmetry of Verification and Verifier\'s Law', url: 'https://www.jasonwei.net/blog/asymmetry-of-verification-and-verifiers-law' },
+          { label: 'Search-R1 (arXiv:2503.09516)', url: 'https://arxiv.org/abs/2503.09516' },
+          { label: 'HarnessRL (arXiv:2610.26426)', url: 'https://arxiv.org/abs/2610.26426' }
+        ],
+        quiz: {
+          q: '面对推理模型与 Agentic RL 的快速演进，最符合 Bitter Lesson 的脚手架演进策略是？',
+          options: ['给模型写越来越长的硬编码思维步骤规则', '删除认知微操补丁，把工程重心聚焦在沙盒、持久化状态、权限与客观验证器上', '完全放弃所有工具和沙盒', '永远锁定旧版本模型不升级'],
+          answer: 1,
+          explain: '推理与规划能力正快速被模型本身吸收，而执行隔离、业务权限、状态持久化与客观验证器是外部系统永恒的职责。'
+        }
+      },
+      {
+        id: 'EP13',
+        module: 'M4',
+        duration: '10.7 min',
+        chars: 2945,
+        title: '智能体评测科学：pass^k、错误分析与裁判校准',
+        thesis: '单次成功率 70% 的 Agent，演示 3 次至少成一次的 pass@3 高达 97.3%，但上线连续服务 3 位客户全部成功的 pass^3 只剩 34.3%——没有科学评测就没有生产级 Agent。',
+        pitfall: '避坑警示：用 1–5 分主观打分表让未经校准的 LLM 裁判批量打分，结果全是“平均 4.2 分”的虚假繁荣，线上却故障频发。',
+        points: [
+          '能力评测（Capability Evals，低起跳看上限）vs 回归评测（Regression Evals，逼近 100% 守底线）；若 pass@100 仍为 0%，优先排查题目歧义或环境 Bug。',
+          '结果优先 + 策略关键轨迹校验：不强求模型走死板固定路径，重点验最终环境状态（数据库/文件/单测）与不可逾越的合规红线。',
+          'Hamel & Shreya 错误分析法：先人工阅读真实 Trace 做 Open→Axial Coding 归纳失败分类，裁判一律采用二值 Pass/Fail 并用人工金标校准 TPR/TNR。'
+        ],
+        matrix: [
+          ['评测维度', '低效做法', '生产级科学做法'],
+          ['核心指标', '只看单次 Demo 截图或 pass@k', '同时追踪 pass@k（潜力）与 pass^k（稳态）'],
+          ['LLM-as-a-Judge', '1–5 分宽泛打分，不做人工对齐', '二值 Pass/Fail + 人工金标校准 TPR/TNR'],
+          ['多轮测试', '静态单轮问答集', '带隐藏目标与边界条件的 User Simulator']
+        ],
+        sources: [
+          { label: 'Anthropic: Demystifying Evals for AI Agents (2026-01)', url: 'https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents' },
+          { label: 'Hamel Husain & Shreya Shankar: LLM Evals FAQ', url: 'https://hamel.dev/blog/posts/evals-faq/' }
+        ],
+        quiz: {
+          q: '为什么在生产级 LLM-as-a-Judge 评测中，业界普遍推荐二值（Pass / Fail）判断而非 1–5 分制？',
+          options: ['因为模型不会输出数字 3', '二值标准迫使团队定义清晰通过红线，大幅提高人工与裁判的一致性（TPR/TNR）', '二值打分完全不需要人工样本', '1–5 分制会消耗 10 倍 Token'],
+          answer: 1,
+          explain: '1–5 分容易向中间值 3/4 分坍缩且难以触发 CI 阻断，清晰的二值判据才能真正驱动工程迭代。'
+        }
+      },
+      {
+        id: 'EP14',
+        module: 'M4',
+        duration: '10.7 min',
+        chars: 2948,
+        title: '可观测、OWASP 2026 与 ADLC 终局（全系列收官）',
+        thesis: '生产级 Agent 上线不是终点，而是黑匣子追踪（OTel GenAI）、十道安全防线（OWASP 2026）与线上 Trace 回流评测飞轮（ADLC）的起点。',
+        pitfall: '避坑警示：上线后只在出事故时翻裸文本日志，既看不清哪次工具调用拖垮了延迟，又在日志里明文泄露了客户 PII 与密钥。',
+        points: [
+          'OpenTelemetry GenAI 语义规范：用标准 `invoke_agent` → `chat` / `execute_tool` Span 树统一追踪耗时、Token 与异常，生产默认关闭敏感原文采集（`ENABLE_SENSITIVE_DATA=false`）。',
+          'OWASP Top 10 for Agentic Applications (2026)：直面 ASI01 目标劫持（如 EchoLeak `CVE-2025-32711` 零点击间接注入）、工具滥用、权限升级、记忆投毒与失控智能体等十类风险。',
+          'ADLC 全生命周期闭环：原型验证 → 离线回归门禁 → Shadow/Canary 灰度放量 → 线上异常 Trace 脱敏沉淀为新测试用例，形成越跑越稳的飞轮。'
+        ],
+        matrix: [
+          ['生产支柱', '核心标准 / 机制', '直接业务价值'],
+          ['可观测性', 'OTel GenAI Span 树 + 默认脱敏', '秒级定位根因、核算单任务精确成本'],
+          ['安全防线', 'OWASP Agentic 2026 + 四道防线', '拦截间接提示注入、越权操作与数据外泄'],
+          ['持续演进', 'ADLC 线上 Trace→Eval 飞轮', '每次线上故障都转化为永久免疫回归测试']
+        ],
+        sources: [
+          { label: 'OpenTelemetry GenAI Observability (2026)', url: 'https://opentelemetry.io/blog/2026/genai-observability/' },
+          { label: 'OWASP Top 10 for Agentic Applications 2026', url: 'https://genai.owasp.org/top-10-for-agentic-applications-2026/' }
+        ],
+        quiz: {
+          q: '在 OpenTelemetry GenAI 生产部署中，关于 Prompt 与回复原文采集的推荐默认策略是什么？',
+          options: ['默认全量明文落盘方便任何人查看', '默认关闭敏感原文采集（ENABLE_SENSITIVE_DATA=false），仅记录脱敏元数据与 Span 指标', '完全不记录任何 Trace', '只记录报错用户的密码'],
+          answer: 1,
+          explain: '生产环境必须遵守隐私与合规底线，默认关闭明文内容采集，必要调试时须配合 PII 脱敏与严格权限控制。'
+        }
+      }
+    ];
+
+    // ==================== 2. Lab 3 & Lab 4 数据 ====================
+    const MA_QUESTIONS = [
+      { id: 'parallel', title: '1. 任务能否拆解为彼此独立的并行子课题？', desc: '例如同时调研 5 家竞品财报、并行检索多个孤立文档库，而非前后强依赖的单链条修改。', weight: 3, type: 'benefit' },
+      { id: 'coupling', title: '2. 子任务之间是否需要频繁共享隐式上下文与细粒度状态？', desc: '例如跨 8 个耦合代码文件重构同一个核心数据结构（若“是”，多 Agent 极易产生冲突）。', weight: -3, type: 'risk' },
+      { id: 'budget', title: '3. 业务价值能否承受约 10x–15x 的 Token 成本与更高延迟？', desc: '参考 Anthropic 实测：多智能体研究系统 Token 消耗约为普通对话的 15 倍。', weight: 2, type: 'benefit' },
+      { id: 'isolation', title: '4. 是否存在硬性的安全权限或上下文污染隔离需求？', desc: '例如需要一个无写权限的只读子智能体清洗不可信外部网页，避免污染主控窗口。', weight: 2, type: 'benefit' },
+      { id: 'contract', title: '5. 你能否清晰定义四要素派单契约与共享产物工作区？', desc: '明确子任务目标、输出格式、工具边界、停止条件，且通过文件/ID 而非全文抄送传递结果。', weight: 2, type: 'benefit' }
+    ];
+
+    const OWASP_GATES = [
+      { id: 'sandbox', name: '防线 1：最小权限与强隔离沙盒', desc: '工具按需授最小权限、代码跑在微虚拟机、出站域名白名单。', mitigates: ['ASI02', 'ASI03', 'ASI05', 'ASI08'] },
+      { id: 'isolation', name: '防线 2：意图与不可信数据隔离', desc: '外部网页/邮件/RAG 内容打上数据边界标签，高危指令需二次校验，记忆写入先净化。', mitigates: ['ASI01', 'ASI06', 'ASI09'] },
+      { id: 'hitl', name: '防线 3：高危写操作人工审批（HITL）', desc: '转账、删库、对外群发与权限变更必须触发 Interrupt 审批确认。', mitigates: ['ASI01', 'ASI02', 'ASI03', 'ASI10'] },
+      { id: 'otel', name: '防线 4：OTel 全链路审计与熔断', desc: '全量记录 Span 轨迹、异常频率熔断、供应链签名校验与一键 Kill Switch。', mitigates: ['ASI04', 'ASI07', 'ASI08', 'ASI10'] }
+    ];
+
+    const OWASP_RISKS = [
+      { code: 'ASI01', name: 'Agent Goal Hijack（目标劫持）', example: '如 EchoLeak (CVE-2025-32711)，隐藏在邮件/文档中的间接注入劫持助手外泄机密。', fix: '数据与指令边界隔离 + 敏感外发强制 HITL 审批。' },
+      { code: 'ASI02', name: 'Tool Misuse & Exploitation（工具滥用）', example: '诱导合法工具执行越界参数，如用文件读取工具扫描 `/etc/shadow` 或海量删数据。', fix: '最小权限 ACI 封装 + 参数白名单 + 高危动作审批。' },
+      { code: 'ASI03', name: 'Identity & Privilege Abuse（身份与越权）', example: 'Agent 复用管理员超级令牌执行普通用户请求，触发混淆代理人（Confused Deputy）攻击。', fix: '按终端用户身份透传最小化短效令牌（Scoped OAuth）。' },
+      { code: 'ASI04', name: 'Agentic Supply Chain（供应链投毒）', example: '接入被篡改的第三方 MCP Server、恶意 Skill 脚本或投毒依赖包。', fix: '固定版本哈希、私有审核源、沙盒运行与审计告警。' },
+      { code: 'ASI05', name: 'Unexpected Code Execution（非预期代码执行）', example: 'CodeAct 或终端工具在宿主机直接执行恶意反弹 Shell 或加密勒索脚本。', fix: 'Firecracker/gVisor 强隔离沙盒 + 禁止非白名单出站。' },
+      { code: 'ASI06', name: 'Memory & Context Poisoning（记忆与上下文投毒）', example: '攻击者在早期会话写入恶意长期记忆，潜伏数周后在关键业务流程中触发。', fix: '记忆写入净化校验、来源溯源与租户物理/逻辑隔离。' },
+      { code: 'ASI07', name: 'Insecure Inter-Agent Comm（跨智能体通信风险）', example: '伪造 A2A Agent Card 或劫持跨 Agent 消息流，冒充权威节点下发假指令。', fix: 'mTLS/签名鉴权 + 严格校验消息 Schema 与来源身份。' },
+      { code: 'ASI08', name: 'Cascading Failures（级联故障雪崩）', example: '一个上游幻觉输出在多 Agent 链路中被层层放大，触发连锁重试与预算打爆。', fix: '步数/预算硬熔断 + 幂等键 + OTel 异常率自动降级。' },
+      { code: 'ASI09', name: 'Human-Agent Trust Exploitation（过度信任诱导）', example: 'Agent 用高度自信的措辞包装错误金融/医疗建议，诱导审批人盲目点“同意”。', fix: '强制展示一手证据引用、风险高亮与差异对比视图。' },
+      { code: 'ASI10', name: 'Rogue Agents（失控智能体）', example: '长运行 Agent 偏离原始约束、绕过限制或持续在后台执行未授权外部动作。', fix: '全局 Kill Switch、行为异常监控与硬性审批门禁。' }
+    ];
+
+    // ==================== 3. ADLC 12 项上线清单 ====================
+    const ADLC_STAGES = [
+      {
+        stage: '阶段 1 · Prototype（原型与架构定型）',
+        badge: '架构边界',
+        items: [
+          { id: 'adlc-1', text: '已确认必须使用 Agent 而非更稳的确定性 Workflow，并设定硬性 max_turns 与 Token 预算上限。' },
+          { id: 'adlc-2', text: '所有外部写操作工具已完成 ACI 防呆封装，具备清晰枚举约束与可自纠报错信息。' },
+          { id: 'adlc-3', text: 'System Prompt 与工具定义头部保持字节级稳定，未注入秒级动态时间戳破坏 KV Cache。' }
+        ]
+      },
+      {
+        stage: '阶段 2 · Offline Regression（离线评测门禁）',
+        badge: '质量红线',
+        items: [
+          { id: 'adlc-4', text: '已建立核心回归评测集，同时考核 pass@k 与生产态 pass^k，回归通过率达上线红线。' },
+          { id: 'adlc-5', text: 'LLM-as-a-Judge 采用二值 Pass/Fail 判据，并与人工标注金标完成了 TPR/TNR 校准。' },
+          { id: 'adlc-6', text: '执行过针对间接 Prompt 注入（ASI01）与越权工具调用（ASI02/03）的红队攻防测试。' }
+        ]
+      },
+      {
+        stage: '阶段 3 · Shadow / Canary（灰度与容错）',
+        badge: '安全放量',
+        items: [
+          { id: 'adlc-7', text: '所有不可逆写动作已接入幂等键防重与 HITL 人工审批挂起/恢复机制。' },
+          { id: 'adlc-8', text: '代码执行运行在强隔离微虚拟机/沙盒中，且已配置出站域名白名单与资源超时。' },
+          { id: 'adlc-9', text: '先经 Shadow 影子流量或 5% Canary 小流量验证延迟、成本与用户反馈后再全量。' }
+        ]
+      },
+      {
+        stage: '阶段 4 · Online Trace-to-Eval（可观测与飞轮）',
+        badge: '持续演进',
+        items: [
+          { id: 'adlc-10', text: '已接入 OpenTelemetry GenAI 语义规范（invoke_agent / chat / execute_tool Span 树）。' },
+          { id: 'adlc-11', text: '生产日志默认关闭敏感明文采集（ENABLE_SENSITIVE_DATA=false）并落实租户记忆隔离。' },
+          { id: 'adlc-12', text: '建立每周线上异常 Trace 抽检机制，将真实失败案例脱敏沉淀为永久离线回归用例。' }
+        ]
+      }
+    ];
+
+    // ==================== 4. 进阶结业考核（8 题） ====================
+    const EXAM_QUESTIONS = [
+      {
+        q: '1. 单步工具调用成功率为 80%，在无校验无重试的 4 步串联链路中，全链路无错率最接近？',
+        options: ['80.0%', '64.0%', '41.0%', '20.0%'],
+        answer: 2
+      },
+      {
+        q: '2. 关于无状态 LLM 与 Agent 底层循环，以下说法正确的是？',
+        options: ['LLM 服务端自动记住你昨天聊过的所有历史', 'Agent 本质是客户端循环维护 messages 数组并将工具结果回填给模型', '约束解码不需要定义 Schema', '只要模型够强就不需要 max_turns 熔断'],
+        answer: 1
+      },
+      {
+        q: '3. 哪项做法能最直接保住多轮 Agent 对话高达 90% 的 KV Cache 前缀缓存折扣？',
+        options: ['每轮重新随机打乱 tools 列表顺序', '在 System Prompt 第一行写入当前秒级时间', '保持 System Prompt 与工具定义头部稳定，只向末尾追加消息', '每轮都修改第一条历史消息的措辞'],
+        answer: 2
+      },
+      {
+        q: '4. 在 AAIF 协议栈中，用于“按需渐进式加载领域 SOP 与脚本资产”的标准是？',
+        options: ['Agent Skills', 'A2A Agent Card', 'TCP/IP', 'OpenTelemetry'],
+        answer: 0
+      },
+      {
+        q: '5. Zep Graphiti 解决“用户状态随时间变更导致新旧记忆冲突”的核心机制是？',
+        options: ['只存最近 100 字', '双时态知识图谱：标记旧边 invalid_at 并追加新边 valid_at', '关闭长期记忆', '每次对话清空向量库'],
+        answer: 1
+      },
+      {
+        q: '6. 根据 Anthropic 与 Cognition 的工程共识，以下哪类任务最不适合盲目拆成多个协作 Agent？',
+        options: ['并行调研 6 家竞争对手的公开季报', '紧耦合、共享大量隐式上下文的串行代码架构重构', '独立隔离不可信外部网页的只读提取器', '多源并行文献检索'],
+        answer: 1
+      },
+      {
+        q: '7. 单次成功率 70% 的 Agent，在生产环境连续服务 3 次全部成功的 pass^3 是多少？',
+        options: ['97.3%', '70.0%', '49.0%', '34.3%'],
+        answer: 3
+      },
+      {
+        q: '8. OWASP Agentic Top 10 (2026) 中，EchoLeak（CVE-2025-32711）典型对应哪一类风险？',
+        options: ['ASI01 Agent Goal Hijack（通过间接注入劫持目标外泄数据）', '纯硬件电源故障', '前端 CSS 样式错位', 'DNS 域名过期'],
+        answer: 0
+      }
+    ];
+
+    // ==================== 5. 应用状态与持久化 ====================
+    const STORAGE_KEY = 'agent_academy_track2_v2_state';
+    const state = {
+      view: 'courses',
+      activeLab: 'kvcache',
+      currentLessonId: 'EP01',
+      searchQuery: '',
+      completedLessons: {},
+      lessonQuizAnswers: {},
+      adlcChecked: {},
+      maAnswers: { parallel: true, coupling: false, budget: true, isolation: false, contract: true },
+      owaspGates: { sandbox: true, isolation: false, hitl: true, otel: false },
+      selectedOwaspCode: 'ASI01',
+      examAnswers: {},
+      examSubmitted: false,
+      certName: ''
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.completedLessons) state.completedLessons = parsed.completedLessons;
+        if (parsed.adlcChecked) state.adlcChecked = parsed.adlcChecked;
+        if (parsed.currentLessonId) state.currentLessonId = parsed.currentLessonId;
+        if (parsed.certName) state.certName = parsed.certName;
+      } catch (e) {
+        // Ignore storage restriction
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completedLessons: state.completedLessons,
+          adlcChecked: state.adlcChecked,
+          currentLessonId: state.currentLessonId,
+          certName: state.certName
+        }));
+      } catch (e) {
+        // Ignore storage restriction
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      const txt = document.getElementById('toast-message');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('已复制 Markdown 验收单到剪贴板');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已复制 Markdown 验收单到剪贴板');
+      } catch (e) {
+        showToast('复制失败，请手动选中复制');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== 6. 视图与导航切换 ====================
+    function switchView(viewName) {
+      state.view = viewName;
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.classList.toggle('nav-tab-active', active);
+        if (!active) {
+          btn.classList.add('text-slate-700', 'hover:bg-white/70');
+        } else {
+          btn.classList.remove('text-slate-700', 'hover:bg-white/70');
+        }
+      });
+      if (viewName === 'labs') {
+        switchLab(state.activeLab);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchLab(labId) {
+      state.activeLab = labId;
+      document.querySelectorAll('.lab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `lab-${labId}`);
+      });
+      document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+        const active = btn.dataset.lab === labId;
+        btn.classList.toggle('lab-tab-active', active);
+        if (!active) {
+          btn.classList.add('bg-white', 'text-navy', 'hover:bg-ivory');
+        } else {
+          btn.classList.remove('bg-white', 'text-navy', 'hover:bg-ivory');
+        }
+      });
+      if (labId === 'kvcache') updateKvLab();
+      if (labId === 'passk') updatePassKLab();
+      if (labId === 'multiagent') renderMultiAgentLab();
+      if (labId === 'owasp') renderOwaspLab();
+    }
+
+    // ==================== 7. 课程讲堂渲染 ====================
+    function updateProgressUI() {
+      const doneCount = Object.values(state.completedLessons).filter(Boolean).length;
+      const pct = Math.round((doneCount / LESSONS.length) * 100);
+      const headerText = document.getElementById('header-progress-text');
+      const heroPct = document.getElementById('hero-progress-pct');
+      const sideBadge = document.getElementById('sidebar-progress-badge');
+      const sideBar = document.getElementById('sidebar-progress-bar');
+      if (headerText) headerText.textContent = `${doneCount}/${LESSONS.length}`;
+      if (heroPct) heroPct.textContent = `${pct}%`;
+      if (sideBadge) sideBadge.textContent = `${doneCount} / ${LESSONS.length}`;
+      if (sideBar) sideBar.style.width = `${pct}%`;
+    }
+
+    function buildSyllabusHTML() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return MODULES.map(mod => {
+        const items = LESSONS.filter(l => {
+          if (l.module !== mod.id) return false;
+          if (!q) return true;
+          return (
+            l.id.toLowerCase().includes(q) ||
+            l.title.toLowerCase().includes(q) ||
+            l.thesis.toLowerCase().includes(q)
+          );
+        });
+        if (!items.length) return '';
+        const rows = items.map(l => {
+          const isCurrent = l.id === state.currentLessonId;
+          const isDone = !!state.completedLessons[l.id];
+          return `
+            <button type="button" data-lesson-id="${l.id}" class="lesson-select-btn w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${
+              isCurrent
+                ? 'bg-navy text-white border-navy shadow-xs'
+                : 'bg-white hover:bg-ivory border-stonewarm text-ink'
+            }">
+              <span class="shrink-0 mt-0.5 text-[11px] font-bold px-1.5 py-0.5 rounded ${
+                isCurrent ? 'bg-terracotta text-white' : (isDone ? 'bg-pine-soft text-pine' : 'bg-ivory text-navy')
+              }">${l.id}</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-semibold leading-snug line-clamp-2">${l.title}</div>
+                <div class="text-[10px] mt-1 flex items-center gap-2 ${isCurrent ? 'text-slate-300' : 'text-slate-500'}">
+                  <span>${l.duration}</span>
+                  ${isDone ? `<span class="${isCurrent ? 'text-emerald-300' : 'text-pine'} font-medium">✓ 已修读</span>` : ''}
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+        return `
+          <div>
+            <div class="flex items-center justify-between px-1 mb-1.5">
+              <span class="text-[11px] font-bold text-navy">${mod.name}</span>
+              <span class="text-[10px] text-slate-400">${mod.range}</span>
+            </div>
+            <div class="space-y-1.5">${rows}</div>
+          </div>
+        `;
+      }).join('') || '<div class="text-xs text-slate-500 text-center py-8">未找到匹配的课程内容</div>';
+    }
+
+    function renderSyllabus() {
+      const html = buildSyllabusHTML();
+      const desk = document.getElementById('desktop-syllabus-list');
+      const mob = document.getElementById('mobile-syllabus-list');
+      if (desk) desk.innerHTML = html;
+      if (mob) mob.innerHTML = html;
+      document.querySelectorAll('.lesson-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentLessonId = btn.dataset.lessonId;
+          saveState();
+          renderSyllabus();
+          renderLessonDetail();
+          closeMobileDrawer();
+        });
+      });
+    }
+
+    function renderLessonDetail() {
+      const idx = LESSONS.findIndex(l => l.id === state.currentLessonId);
+      const lesson = LESSONS[idx >= 0 ? idx : 0];
+      const mod = MODULES.find(m => m.id === lesson.module);
+      const isDone = !!state.completedLessons[lesson.id];
+      const chosen = state.lessonQuizAnswers[lesson.id];
+
+      const tableRows = lesson.matrix.slice(1).map(row => `
+        <tr class="border-t border-stonewarm/70">
+          <td class="py-2.5 px-3 font-semibold text-navy align-top">${row[0]}</td>
+          <td class="py-2.5 px-3 text-slate-700 align-top">${row[1]}</td>
+          <td class="py-2.5 px-3 text-slate-600 align-top">${row[2]}</td>
+        </tr>
+      `).join('');
+
+      const quizOptions = lesson.quiz.options.map((opt, i) => {
+        let cls = 'border-stonewarm bg-white hover:bg-ivory text-ink';
+        if (chosen !== undefined) {
+          if (i === lesson.quiz.answer) cls = 'border-pine bg-pine-soft text-pine font-semibold';
+          else if (i === chosen && i !== lesson.quiz.answer) cls = 'border-red-300 bg-red-50 text-red-700';
+        }
+        return `
+          <button type="button" data-qopt="${i}" class="lesson-quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition-colors ${cls}">
+            <span class="font-bold mr-2">${String.fromCharCode(65 + i)}.</span>${opt}
+          </button>
+        `;
+      }).join('');
+
+      const prevLesson = idx > 0 ? LESSONS[idx - 1] : null;
+      const nextLesson = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+
+      const container = document.getElementById('lesson-detail-container');
+      container.innerHTML = `
+        <div class="card-academic p-5 sm:p-7 space-y-5 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-navy text-white text-xs font-bold">${lesson.id}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-ivory border border-stonewarm text-navy text-xs font-medium">${mod.name}</span>
+              <span class="text-xs text-slate-500">视频时长 ${lesson.duration} · 口播 ${lesson.chars} 字</span>
+            </div>
+            <button id="toggle-complete-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              isDone
+                ? 'bg-pine text-white border-pine'
+                : 'bg-white text-navy border-stonewarm hover:bg-ivory'
+            }">
+              <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+              <span>${isDone ? '已完成本讲打卡' : '标记为已修读'}</span>
+            </button>
+          </div>
+
+          <div>
+            <h2 class="font-academic text-xl sm:text-2xl font-bold text-navy leading-snug">${lesson.title}</h2>
+            <p class="mt-3 text-sm sm:text-base text-slate-700 leading-relaxed bg-parchment p-4 rounded-xl border border-stonewarm">
+              <strong class="text-navy">核心命题：</strong>${lesson.thesis}
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-terracotta-soft border border-terracotta/25 flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-terracotta shrink-0 mt-0.5"></i>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${lesson.pitfall}</p>
+          </div>
+
+          <div>
+            <h3 class="font-academic font-bold text-navy text-base mb-2.5 flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-terracotta"></i>
+              <span>一手核查机制拆解</span>
+            </h3>
+            <ul class="space-y-2 text-sm text-slate-700 leading-relaxed">
+              ${lesson.points.map(p => `
+                <li class="flex items-start gap-2.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-terracotta mt-2 shrink-0"></span>
+                  <span>${p}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-academic font-bold text-navy text-base mb-2.5 flex items-center gap-2">
+              <i data-lucide="table-2" class="w-4 h-4 text-terracotta"></i>
+              <span>工程架构对照矩阵</span>
+            </h3>
+            <div class="overflow-x-auto rounded-xl border border-stonewarm">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-ivory text-navy">
+                  <tr>
+                    <th class="py-2.5 px-3 font-bold">${lesson.matrix[0][0]}</th>
+                    <th class="py-2.5 px-3 font-bold">${lesson.matrix[0][1]}</th>
+                    <th class="py-2.5 px-3 font-bold">${lesson.matrix[0][2]}</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white">${tableRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-ivory/70 border border-stonewarm">
+            <div class="text-xs font-bold text-navy mb-2 flex items-center gap-1.5">
+              <i data-lucide="file-check-2" class="w-4 h-4 text-pine"></i>
+              <span>本讲一手信源核查基准</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${lesson.sources.map(s => `
+                <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-stonewarm text-xs text-navy hover:border-navy transition-colors">
+                  <span>${s.label}</span>
+                  <i data-lucide="external-link" class="w-3 h-3 text-slate-400"></i>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 随堂小测 -->
+          <div class="p-5 rounded-xl bg-parchment border border-stonewarm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-terracotta uppercase tracking-wider">即时随堂小测</span>
+              ${chosen !== undefined ? `<span class="text-xs font-bold ${chosen === lesson.quiz.answer ? 'text-pine' : 'text-red-600'}">${chosen === lesson.quiz.answer ? '回答正确' : '再复盘一下'}</span>` : ''}
+            </div>
+            <p class="text-sm font-semibold text-navy">${lesson.quiz.q}</p>
+            <div class="space-y-2">${quizOptions}</div>
+            ${chosen !== undefined ? `
+              <div class="p-3 rounded-lg bg-white border border-stonewarm text-xs text-slate-700 leading-relaxed">
+                <strong class="text-navy">解析：</strong>${lesson.quiz.explain}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 上一讲 / 下一讲 -->
+          <div class="flex items-center justify-between pt-2 border-t border-stonewarm gap-3">
+            ${prevLesson ? `
+              <button type="button" id="prev-lesson-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stonewarm bg-white hover:bg-ivory text-xs sm:text-sm font-medium text-navy">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>上一讲 · ${prevLesson.id}</span>
+              </button>
+            ` : '<div></div>'}
+            ${nextLesson ? `
+              <button type="button" id="next-lesson-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy text-white hover:bg-navy-light text-xs sm:text-sm font-medium">
+                <span>下一讲 · ${nextLesson.id}</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            ` : `
+              <button type="button" id="go-exam-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-terracotta text-white hover:bg-terracotta-light text-xs sm:text-sm font-medium">
+                <span>完成全部 14 讲 · 前往考核</span>
+                <i data-lucide="award" class="w-4 h-4"></i>
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('toggle-complete-btn').addEventListener('click', () => {
+        state.completedLessons[lesson.id] = !state.completedLessons[lesson.id];
+        saveState();
+        updateProgressUI();
+        renderSyllabus();
+        renderLessonDetail();
+        showToast(state.completedLessons[lesson.id] ? `${lesson.id} 已打卡完成` : `已取消 ${lesson.id} 打卡`);
+      });
+
+      document.querySelectorAll('.lesson-quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lessonQuizAnswers[lesson.id] = Number(btn.dataset.qopt);
+          renderLessonDetail();
+        });
+      });
+
+      const prevBtn = document.getElementById('prev-lesson-btn');
+      if (prevBtn && prevLesson) {
+        prevBtn.addEventListener('click', () => {
+          state.currentLessonId = prevLesson.id;
+          saveState();
+          renderSyllabus();
+          renderLessonDetail();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+      const nextBtn = document.getElementById('next-lesson-btn');
+      if (nextBtn && nextLesson) {
+        nextBtn.addEventListener('click', () => {
+          state.currentLessonId = nextLesson.id;
+          saveState();
+          renderSyllabus();
+          renderLessonDetail();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+      const goExamBtn = document.getElementById('go-exam-btn');
+      if (goExamBtn) {
+        goExamBtn.addEventListener('click', () => switchView('exam'));
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== 8. Lab 1: KV Cache 模拟器 ====================
+    let kvChartInstance = null;
+    function updateKvLab() {
+      const turns = Number(document.getElementById('kv-turns').value);
+      const prefix = Number(document.getElementById('kv-prefix').value);
+      const delta = Number(document.getElementById('kv-delta').value);
+      const pricePerM = Math.max(0.01, Number(document.getElementById('kv-price').value) || 3.0);
+      const discount = Number(document.getElementById('kv-discount').value);
+      const broken = document.getElementById('kv-break-prefix').checked;
+
+      document.getElementById('kv-turns-val').textContent = `${turns} 轮`;
+      document.getElementById('kv-prefix-val').textContent = `${prefix.toLocaleString()} tokens`;
+      document.getElementById('kv-delta-val').textContent = `${delta.toLocaleString()} tokens`;
+
+      const labels = [];
+      const cumNoCache = [];
+      const cumCached = [];
+      let sumNo = 0;
+      let sumCa = 0;
+      const cacheRate = broken ? 1.0 : (1 - discount);
+
+      for (let i = 1; i <= turns; i++) {
+        const turnTotalTokens = prefix + (i - 1) * delta;
+        const turnNoCost = (turnTotalTokens / 1e6) * pricePerM;
+        let turnCaCost;
+        if (i === 1 || broken) {
+          turnCaCost = turnNoCost;
+        } else {
+          const cachedTokens = prefix + (i - 2) * delta;
+          const freshTokens = delta;
+          turnCaCost = ((cachedTokens * cacheRate + freshTokens) / 1e6) * pricePerM;
+        }
+        sumNo += turnNoCost;
+        sumCa += turnCaCost;
+        labels.push(`R${i}`);
+        cumNoCache.push(Number(sumNo.toFixed(4)));
+        cumCached.push(Number(sumCa.toFixed(4)));
+      }
+
+      const savingsPct = sumNo > 0 ? ((1 - sumCa / sumNo) * 100) : 0;
+      document.getElementById('kv-cost-nocache').textContent = `$${sumNo.toFixed(3)}`;
+      document.getElementById('kv-cost-cached').textContent = `$${sumCa.toFixed(3)}`;
+      document.getElementById('kv-savings-pct').textContent = `${savingsPct.toFixed(1)}%`;
+
+      const insight = document.getElementById('kv-insight-box');
+      if (broken) {
+        insight.innerHTML = `<strong class="text-red-700">缓存雪崩警告：</strong>头部注入动态时间戳导致每轮前缀哈希失效，累计成本退化至无缓存水平（<strong>$${sumCa.toFixed(3)}</strong>），白白多花 <strong>$${(sumNo * discount * 0.85).toFixed(3)}</strong> 级别预算。`;
+      } else {
+        insight.innerHTML = `<strong class="text-pine">稳定前缀生效：</strong>${turns} 轮任务共节省 <strong>${savingsPct.toFixed(1)}%</strong> 输入账单。轮次越多、固定前缀越长，KV Cache 的边际收益越显著。`;
+      }
+
+      const ctx = document.getElementById('kv-chart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (kvChartInstance) kvChartInstance.destroy();
+      kvChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '无缓存累计费用 ($)',
+              data: cumNoCache,
+              borderColor: '#B85D3B',
+              backgroundColor: 'rgba(184, 93, 59, 0.12)',
+              fill: true,
+              tension: 0.25
+            },
+            {
+              label: broken ? '前缀被破坏后费用 ($)' : '稳定前缀缓存费用 ($)',
+              data: cumCached,
+              borderColor: broken ? '#DC2626' : '#2E6F4E',
+              backgroundColor: broken ? 'rgba(220, 38, 38, 0.08)' : 'rgba(46, 111, 78, 0.14)',
+              fill: true,
+              tension: 0.25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y: { beginAtZero: true, ticks: { callback: v => '$' + Number(v).toFixed(2) } }
+          }
+        }
+      });
+    }
+
+    // ==================== 9. Lab 2: pass@k vs pass^k ====================
+    let pkChartInstance = null;
+    function updatePassKLab() {
+      const pPct = Number(document.getElementById('pk-p').value);
+      const k = Number(document.getElementById('pk-k').value);
+      const s = Number(document.getElementById('pk-s').value);
+      const p = pPct / 100;
+
+      document.getElementById('pk-p-val').textContent = `${pPct}%`;
+      document.getElementById('pk-k-val').textContent = `${k} 次`;
+      document.getElementById('pk-s-val').textContent = `${s} 步`;
+
+      const passAt = (1 - Math.pow(1 - p, k)) * 100;
+      const passPow = Math.pow(p, k) * 100;
+      const chainProb = Math.pow(p, s) * 100;
+
+      document.getElementById('pk-pass-at').textContent = `${passAt.toFixed(1)}%`;
+      document.getElementById('pk-pass-pow').textContent = `${passPow.toFixed(1)}%`;
+      document.getElementById('pk-chain').textContent = `${chainProb.toFixed(1)}%`;
+
+      const verdict = document.getElementById('pk-verdict-box');
+      if (passPow >= 80) {
+        verdict.className = 'p-3.5 rounded-xl border border-pine/30 bg-pine-soft text-xs text-slate-800 leading-relaxed';
+        verdict.innerHTML = `<strong class="text-pine">生产可用区间：</strong>连续 ${k} 次全成功率达 <strong>${passPow.toFixed(1)}%</strong>。可进入灰度放量，但仍需配置 OTel 告警与回归门禁。`;
+      } else if (passPow >= 50) {
+        verdict.className = 'p-3.5 rounded-xl border border-amberwarm/40 bg-amber-50 text-xs text-slate-800 leading-relaxed';
+        verdict.innerHTML = `<strong class="text-amberwarm">需加护栏区间：</strong>Demo 看起来高达 <strong>${passAt.toFixed(1)}%</strong>，但真实连续稳定性仅 <strong>${passPow.toFixed(1)}%</strong>。建议收窄任务范围并增加人工确认或自动重试验证器。`;
+      } else {
+        verdict.className = 'p-3.5 rounded-xl border border-red-200 bg-red-50 text-xs text-slate-800 leading-relaxed';
+        verdict.innerHTML = `<strong class="text-red-700">高危 Demo 幻觉：</strong>pass@${k}（${passAt.toFixed(1)}%）极具迷惑性，但生产 pass^${k} 仅剩 <strong>${passPow.toFixed(1)}%</strong>！切勿直接全量面向外部客户上线。`;
+      }
+
+      const ks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      const atSeries = ks.map(x => Number(((1 - Math.pow(1 - p, x)) * 100).toFixed(1)));
+      const powSeries = ks.map(x => Number((Math.pow(p, x) * 100).toFixed(1)));
+
+      const ctx = document.getElementById('pk-chart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (pkChartInstance) pkChartInstance.destroy();
+      pkChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ks.map(x => `k=${x}`),
+          datasets: [
+            { label: 'pass@k（至少成1次 %）', data: atSeries, borderColor: '#2E6F4E', backgroundColor: 'rgba(46,111,78,0.1)', tension: 0.25 },
+            { label: 'pass^k（连续k次全成 %）', data: powSeries, borderColor: '#B85D3B', backgroundColor: 'rgba(184,93,59,0.12)', tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } },
+          plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // ==================== 10. Lab 3: Multi-Agent 决策树 ====================
+    function renderMultiAgentLab() {
+      const qBox = document.getElementById('ma-questions');
+      qBox.innerHTML = MA_QUESTIONS.map(q => {
+        const val = !!state.maAnswers[q.id];
+        return `
+          <div class="p-4 rounded-xl bg-parchment border border-stonewarm flex items-start justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-navy">${q.title}</div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${q.desc}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 bg-white p-1 rounded-lg border border-stonewarm">
+              <button type="button" data-maid="${q.id}" data-maval="true" class="ma-opt-btn px-2.5 py-1 rounded text-xs font-semibold ${val ? 'bg-navy text-white' : 'text-slate-600 hover:bg-ivory'}">是</button>
+              <button type="button" data-maid="${q.id}" data-maval="false" class="ma-opt-btn px-2.5 py-1 rounded text-xs font-semibold ${!val ? 'bg-navy text-white' : 'text-slate-600 hover:bg-ivory'}">否</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.ma-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.maAnswers[btn.dataset.maid] = btn.dataset.maval === 'true';
+          renderMultiAgentLab();
+        });
+      });
+
+      let score = 0;
+      MA_QUESTIONS.forEach(q => {
+        if (state.maAnswers[q.id]) score += q.weight;
+      });
+      const resCard = document.getElementById('ma-result-card');
+      if (state.maAnswers.coupling && !state.maAnswers.parallel) {
+        resCard.className = 'p-5 rounded-xl border-2 border-terracotta bg-terracotta-soft space-y-2';
+        resCard.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-terracotta">架构建议：STAY（坚决保留单 Agent）</div>
+          <div class="font-academic text-lg font-bold text-navy">强耦合串行任务 · 切忌盲目拆分多 Agent</div>
+          <p class="text-xs text-slate-700 leading-relaxed">你的任务存在高频上下文共享且难以并行。拆分多个 Agent 会导致决策轨迹割裂与修改冲突，建议采用单主线程 + 清晰 ACI 工具 + 上下文压缩。</p>
+        `;
+      } else if (score >= 5 && state.maAnswers.parallel) {
+        resCard.className = 'p-5 rounded-xl border-2 border-pine bg-pine-soft space-y-2';
+        resCard.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-pine">架构建议：SPAWN（主控 + 并行 Subagents）</div>
+          <div class="font-academic text-lg font-bold text-navy">高收益并行探索场景 · 适合主从多智能体</div>
+          <p class="text-xs text-slate-700 leading-relaxed">任务具备良好并行度、预算充足且契约清晰。推荐采用 Orchestrator（强推理模型）+ 并行轻量 Subagents，并通过共享产物工作区汇总压缩结果。</p>
+        `;
+      } else {
+        resCard.className = 'p-5 rounded-xl border-2 border-navy/30 bg-ivory space-y-2';
+        resCard.innerHTML = `
+          <div class="text-xs font-bold uppercase tracking-wider text-navy">架构建议：SCOPED HYBRID（单主控 + 局部隔离）</div>
+          <div class="font-academic text-lg font-bold text-navy">先用单 Agent 跑通，仅对隔离边界抽离只读子代理</div>
+          <p class="text-xs text-slate-700 leading-relaxed">目前尚不完全满足全面多智能体的 ROI 门槛。建议默认单 Agent 主控，只在需要清洗不可信外部数据或压缩超长检索结果时调用轻量 Subagent。</p>
+        `;
+      }
+    }
+
+    // ==================== 11. Lab 4: OWASP 2026 防线 ====================
+    function renderOwaspLab() {
+      const covered = new Set();
+      OWASP_GATES.forEach(g => {
+        if (state.owaspGates[g.id]) g.mitigates.forEach(c => covered.add(c));
+      });
+      document.getElementById('owasp-coverage-score').textContent = `${covered.size} / 10`;
+
+      const gatesBox = document.getElementById('owasp-gates-list');
+      gatesBox.innerHTML = OWASP_GATES.map(g => {
+        const on = !!state.owaspGates[g.id];
+        return `
+          <label class="block p-3.5 rounded-xl border cursor-pointer transition-all ${on ? 'bg-pine-soft border-pine/40' : 'bg-white border-stonewarm hover:bg-ivory'}">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" data-gate="${g.id}" ${on ? 'checked' : ''} class="owasp-gate-chk mt-0.5 rounded accent-pine" />
+              <div>
+                <div class="text-xs font-bold text-navy">${g.name}</div>
+                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">${g.desc}</p>
+              </div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.owasp-gate-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          state.owaspGates[chk.dataset.gate] = chk.checked;
+          renderOwaspLab();
+        });
+      });
+
+      const uncovered = OWASP_RISKS.filter(r => !covered.has(r.code)).map(r => r.code);
+      document.getElementById('owasp-summary-box').innerHTML = uncovered.length === 0
+        ? `<strong class="text-pine">纵深防御已全覆盖：</strong>四道防线协同覆盖全部 ASI01–ASI10 风险面，请结合 ADLC 定期红队复测。`
+        : `<strong class="text-terracotta">当前暴露敞口（${uncovered.length} 项）：</strong>${uncovered.join('、')} 尚未被已开启防线覆盖，建议补齐对应控制面。`;
+
+      const grid = document.getElementById('owasp-risks-grid');
+      grid.innerHTML = OWASP_RISKS.map(r => {
+        const isSafe = covered.has(r.code);
+        const isSel = state.selectedOwaspCode === r.code;
+        return `
+          <button type="button" data-owasp="${r.code}" class="owasp-risk-btn text-left p-3 rounded-xl border transition-all ${
+            isSel ? 'ring-2 ring-navy border-navy bg-white' : (isSafe ? 'border-pine/30 bg-pine-soft/40 hover:bg-pine-soft/70' : 'border-red-200 bg-red-50/40 hover:bg-red-50')
+          }">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-bold text-navy">${r.code}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isSafe ? 'bg-pine text-white' : 'bg-red-100 text-red-700'}">
+                ${isSafe ? '已防护' : '高危敞口'}
+              </span>
+            </div>
+            <div class="text-xs font-semibold text-ink">${r.name}</div>
+            ${isSel ? `
+              <div class="mt-2 pt-2 border-t border-stonewarm text-[11px] text-slate-600 space-y-1 leading-relaxed">
+                <div><strong class="text-terracotta">典型攻击：</strong>${r.example}</div>
+                <div><strong class="text-pine">缓解控制：</strong>${r.fix}</div>
+              </div>
+            ` : ''}
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.owasp-risk-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedOwaspCode = btn.dataset.owasp;
+          renderOwaspLab();
+        });
+      });
+    }
+
+    // ==================== 12. ADLC 12 项上线清单 ====================
+    function renderAdlcChecklist() {
+      const allItems = ADLC_STAGES.flatMap(s => s.items);
+      const checkedCount = allItems.filter(it => state.adlcChecked[it.id]).length;
+      document.getElementById('adlc-count').textContent = `${checkedCount}/${allItems.length}`;
+
+      const box = document.getElementById('adlc-stages-container');
+      box.innerHTML = ADLC_STAGES.map(st => `
+        <div class="card-academic p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-stonewarm pb-2.5">
+            <h3 class="font-academic font-bold text-navy text-sm sm:text-base">${st.stage}</h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ivory text-terracotta border border-stonewarm">${st.badge}</span>
+          </div>
+          <div class="space-y-2.5">
+            ${st.items.map(it => {
+              const ok = !!state.adlcChecked[it.id];
+              return `
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${ok ? 'bg-pine-soft/50 border-pine/30' : 'bg-parchment/60 border-stonewarm hover:bg-ivory'}">
+                  <input type="checkbox" data-adlc="${it.id}" ${ok ? 'checked' : ''} class="adlc-chk mt-0.5 rounded accent-pine" />
+                  <span class="text-xs sm:text-sm leading-relaxed ${ok ? 'text-pine line-through' : 'text-slate-700'}">${it.text}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.adlc-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          state.adlcChecked[chk.dataset.adlc] = chk.checked;
+          saveState();
+          renderAdlcChecklist();
+        });
+      });
+    }
+
+    // ==================== 13. 进阶结业考核 ====================
+    function renderExam() {
+      const box = document.getElementById('exam-questions-container');
+      box.innerHTML = EXAM_QUESTIONS.map((item, idx) => {
+        const chosen = state.examAnswers[idx];
+        return `
+          <div class="card-academic p-5 space-y-3">
+            <div class="text-sm font-bold text-navy">${item.q}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${item.options.map((opt, oi) => {
+                let cls = 'border-stonewarm bg-parchment/50 hover:bg-ivory text-ink';
+                if (state.examSubmitted) {
+                  if (oi === item.answer) cls = 'border-pine bg-pine-soft text-pine font-semibold';
+                  else if (chosen === oi) cls = 'border-red-300 bg-red-50 text-red-700';
+                } else if (chosen === oi) {
+                  cls = 'border-navy bg-navy text-white font-medium';
+                }
+                return `
+                  <button type="button" data-eq="${idx}" data-eo="${oi}" class="exam-opt-btn text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition-colors ${cls}">
+                    <span class="font-bold mr-1.5">${String.fromCharCode(65 + oi)}.</span>${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.exam-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.examSubmitted) return;
+          state.examAnswers[Number(btn.dataset.eq)] = Number(btn.dataset.eo);
+          renderExam();
+        });
+      });
+
+      const resBox = document.getElementById('exam-result-container');
+      if (!state.examSubmitted) {
+        resBox.classList.add('hidden');
+        return;
+      }
+      let correct = 0;
+      EXAM_QUESTIONS.forEach((q, idx) => {
+        if (state.examAnswers[idx] === q.answer) correct++;
+      });
+      const score = Math.round((correct / EXAM_QUESTIONS.length) * 100);
+      const passed = score >= 75;
+      const holder = (state.certName || '').trim() || 'Agent 工程研修学员';
+      const today = new Date().toISOString().slice(0, 10);
+
+      resBox.classList.remove('hidden');
+      resBox.innerHTML = passed ? `
+        <div class="certificate-frame rounded-2xl p-6 sm:p-10 text-center space-y-4 fade-in">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pine-soft text-pine text-xs font-bold">
+            <i data-lucide="award" class="w-4 h-4"></i>
+            <span>考核通过 · 得分 ${score} 分（${correct}/${EXAM_QUESTIONS.length}）</span>
+          </div>
+          <div class="font-academic text-2xl sm:text-3xl font-bold text-navy">Agent 学院 · Track 2 结业证书</div>
+          <p class="text-sm text-slate-600">兹证明 <strong class="text-navy text-base underline decoration-terracotta underline-offset-4 px-1">${holder}</strong> 已系统完成《深入理解 AI Agent：底层机制、脚手架工程与生产系统》14 讲进阶课程并通过工程能力考核。</p>
+          <div class="flex flex-wrap justify-center gap-4 text-xs text-slate-500 pt-2">
+            <span>颁发日期：${today}</span>
+            <span>课程版本：Track 2 · v2.0</span>
+          </div>
+        </div>
+      ` : `
+        <div class="card-academic p-6 border-terracotta/40 bg-terracotta-soft text-center space-y-2">
+          <div class="font-academic text-xl font-bold text-terracotta">本次得分：${score} 分（${correct}/${EXAM_QUESTIONS.length}）</div>
+          <p class="text-xs sm:text-sm text-slate-700">还差一点达到 75 分认证标准，请对照上方绿色正确答案复盘对应章节，点击“重新作答”再次挑战。</p>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== 14. 抽屉与弹窗事件 ====================
+    function openMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.remove('hidden');
+    }
+    function closeMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.add('hidden');
+    }
+    function openTrackModal() {
+      document.getElementById('track-modal').classList.remove('hidden');
+    }
+    function closeTrackModal() {
+      document.getElementById('track-modal').classList.add('hidden');
+    }
+
+    // ==================== 15. 初始化 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      const certInput = document.getElementById('cert-name-input');
+      if (certInput) {
+        certInput.value = state.certName;
+        certInput.addEventListener('input', e => {
+          state.certName = e.target.value;
+          saveState();
+          if (state.examSubmitted) renderExam();
+        });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+      document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchLab(btn.dataset.lab));
+      });
+
+      document.getElementById('mobile-syllabus-btn').addEventListener('click', openMobileDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeMobileDrawer);
+      document.getElementById('mobile-drawer-backdrop').addEventListener('click', closeMobileDrawer);
+      document.getElementById('open-track-modal-btn').addEventListener('click', openTrackModal);
+      document.getElementById('close-track-modal-btn').addEventListener('click', closeTrackModal);
+      document.getElementById('track-modal-backdrop').addEventListener('click', closeTrackModal);
+
+      document.getElementById('lesson-search-input').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderSyllabus();
+      });
+
+      ['kv-turns', 'kv-prefix', 'kv-delta', 'kv-price', 'kv-discount', 'kv-break-prefix'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', updateKvLab);
+        el.addEventListener('change', updateKvLab);
+      });
+
+      ['pk-p', 'pk-k', 'pk-s'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updatePassKLab);
+      });
+
+      document.getElementById('copy-adlc-btn').addEventListener('click', () => {
+        const lines = ['# 生产级 AI Agent 上线 12 项验收单（ADLC）\n'];
+        ADLC_STAGES.forEach(st => {
+          lines.push(`## ${st.stage}`);
+          st.items.forEach(it => {
+            lines.push(`- [${state.adlcChecked[it.id] ? 'x' : ' '}] ${it.text}`);
+          });
+          lines.push('');
+        });
+        copyTextSafe(lines.join('\n'));
+      });
+
+      document.getElementById('reset-adlc-btn').addEventListener('click', () => {
+        state.adlcChecked = {};
+        saveState();
+        renderAdlcChecklist();
+        showToast('已重置 12 项上线检查清单');
+      });
+
+      document.getElementById('submit-exam-btn').addEventListener('click', () => {
+        state.examSubmitted = true;
+        renderExam();
+        document.getElementById('exam-result-container').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('reset-exam-btn').addEventListener('click', () => {
+        state.examAnswers = {};
+        state.examSubmitted = false;
+        renderExam();
+      });
+
+      updateProgressUI();
+      renderSyllabus();
+      renderLessonDetail();
+      renderAdlcChecklist();
+      renderExam();
+      switchView('courses');
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

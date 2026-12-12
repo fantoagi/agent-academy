@@ -37,7 +37,8 @@
 ## 目录结构
 ```text
 agent-academy/
-├── index.html             # 主应用页面（纯前端，零构建依赖）
+├── index.html             # Track 1 入门版主应用（纯前端，零构建依赖）
+├── deep-dive.html         # Track 2 进阶深潜独立子页（14 讲 + 4 大工程实验室）
 ├── assets/
 │   └── hero-banner.jpg    # 学院风主视觉插画
 ├── .gitignore
@@ -47,7 +48,17 @@ agent-academy/
 ## 在线预览与部署（GitHub Pages）
 进入仓库 **Settings → Pages**，在 **Build and deployment** 中选择 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)` 并保存，即可通过 GitHub Pages 免费在线访问。
 
+
+## Track 2：进阶深潜 · 底层机制、脚手架工程与生产系统（v2.0 新增 · `deep-dive.html`）
+独立双轨子页，在不改动原 L1 入门课程的前提下，配套《深入理解 AI Agent》14 集中长视频课件（2026-12 一手信源核查版）：
+1. **模块一：底层机制与工程可靠性（EP01–EP03）**：架构谱系与错误复利、100 行无状态循环与约束解码、Checkpoint 持久化与幂等防重。
+2. **模块二：脚手架、工具与协议栈（EP04–EP07）**：ACI 与 Agentic RAG、CodeAct 与微虚拟机沙盒、GUI Computer Use 与全双工语音、AAIF 协议栈（MCP / Skills / A2A）。
+3. **模块三：上下文、记忆与多智能体（EP08–EP11）**：上下文工程与 KV Cache 经济学、长运行 Harness、双时态记忆工程（Mem0 / Zep / Letta）、多智能体 Spawn-vs-Stay 权衡。
+4. **模块四：演进、评测与生产终局（EP12–EP14）**：RLVR 与变薄的脚手架、评测科学（`pass@k` vs `pass^k` 与裁判校准）、OpenTelemetry GenAI + OWASP Agentic Top 10 (2026) + ADLC 飞轮。
+5. **4 大交互式工程实验室 & ADLC 12 项上线清单**：KV Cache 成本模拟器、`pass@k` vs `pass^k` 剪刀差实验室、Spawn-vs-Stay 5 问决策器、OWASP 2026 四道防线演练器，以及支持一键导出 Markdown 的 ADLC 上线检查清单与进阶结业考核。
+
 ## 更新日志
+- **v2.0**：新增独立双轨子页 `deep-dive.html`（Track 2：4 模块 14 讲深度工程课件、4 大交互式工程实验室、ADLC 12 项上线清单与进阶结业考核），原 L1 入门内容完整保留并在导航栏互通。
 - **v1.2**：新增「产品工具箱」四大实用交互模块（ROI/Token 成本计算器、Prompt 注入攻防沙盒、Eval 评测对比工作台、Agent PRD 辅助生成器）。
 - **v1.1**：新增第五阶段 4 节进阶实战课程（上下文工程、Agentic UX、MCP × A2A 协同、4 套行业落地蓝图），并在架构拓展模块补充 A2A 开放协议卡片。
 - **v1.0**：发布学院风学习平台初版（4 阶段 9 讲、ReAct 模拟器、演练场与 API 接入、Workflow 编排、选型决策器与结业考核）。
