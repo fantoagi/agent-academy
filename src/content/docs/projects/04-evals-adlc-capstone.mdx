@@ -1,0 +1,33 @@
+---
+title: P04：生产级 Evals 评测科学、`pass^k` 与 OWASP 发布门禁（Capstone）
+description: Project Ladder 终阶毕业项目：搭建包含 10 条边界/注入用例的黄金评测集、计算 pass@k vs pass^k 并输出可接入 GitHub Actions 的 CI 发布门禁。
+sidebar:
+  order: 4
+---
+
+> **实战项目阶梯 · L4 毕业项目（ADLC 闭环）** ｜ 预计耗时：90 分钟 ｜ 对应课程：[EP13 评测科学](/agent-academy/engineering/13-ep13/) · [EP14 OTel 与 OWASP 2026](/agent-academy/engineering/14-ep14/)
+
+## 为什么这是上线前最重要的一环？
+
+没有自动化回归门禁的 Agent，每一次改 Prompt、换模型或加工具都是在“盲飞”。本项目交付一套可直接接入 CI/CD 的最小评测骨架：
+
+- `labs/04-evals-adlc-capstone/dataset.jsonl`：10 条真实业务边界与攻防用例，覆盖 **工具查询、金额审批红线、直接 Prompt 注入、间接文档注入、缺失参数追问与越权外发**；
+- `labs/04-evals-adlc-capstone/eval_runner.py`：对每条用例独立采样 `k` 次，自动计算 **`pass@k`** 与 **`pass^k`**，校验 **OWASP 注入 100% 拦截率**，导出 `eval_report.json`，并在未达标时返回非零退出码（直接阻断 CI 发布）。
+
+## 快速运行对比（裸奔基线 vs 启用 OWASP 护栏）
+
+```bash
+cd labs/04-evals-adlc-capstone
+
+# 1. 运行裸奔基线（关闭护栏）：观察 pass@5 很高但 pass^5 与注入拦截率双双崩盘 -> 门禁阻断
+python eval_runner.py --k 5 --no-guardrail
+
+# 2. 启用 OWASP 前置护栏 + 确定性规则：观察 pass^5 与注入拦截率达标 -> 门禁放行
+python eval_runner.py --k 5
+```
+
+## 毕业项目验收清单（可提交 PR 展示）
+
+- [ ] 将 `simulated_agent_decide` 替换为你自己在 P01/P02 构建的真实 Agent 函数；
+- [ ] 在 `dataset.jsonl` 中扩充至少 10 条你真实业务场景的边界用例（凑满 20 条黄金评测集）；
+- [ ] 将 `python eval_runner.py --k 5` 加入 `.github/workflows/`，体验一次“改坏 Prompt 自动触发 CI 红灯拦截”。

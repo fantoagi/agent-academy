@@ -1,0 +1,40 @@
+---
+title: P02：MCP 工具协议 + Checkpoint 断点恢复 + 幂等防重
+description: Project Ladder 第二阶：用零外部依赖的 Python 实现 JSON-RPC 2.0 Stdio MCP 服务端、SQLite 断点续跑与写操作幂等防重。
+sidebar:
+  order: 2
+---
+
+> **实战项目阶梯 · L2 工程可靠性实战** ｜ 预计耗时：60 分钟 ｜ 对应课程：[EP03 持久化与幂等](/agent-academy/engineering/03-ep03/) · [EP07 AAIF 协议栈](/agent-academy/engineering/07-ep07/)
+
+## 为什么要做这个项目？
+
+很多 Agent Demo 在本地跑通一次就结束了，但真正上线后会遇到两个致命故障：
+1. **长链路中途崩溃**：第 4 步网络超时，整条任务从头重跑，既烧双倍 Token 又可能重复触发外部写操作；
+2. **重复退款 / 重复发信**：模型或网络重试时，如果没有 **Idempotency Key（幂等键）**，同一笔退款会被执行两次。
+
+本项目用纯 Python 标准库（`sqlite3` + `subprocess` + `json`）实现：
+- `labs/02-mcp-checkpoint-agent/mcp_server.py`：标准 JSON-RPC 2.0 Stdio 工具服务端（支持 `tools/list` 与 `tools/call`），内置 **500 元退款人工审批红线** 与 **SQLite 幂等防重表**；
+- `labs/02-mcp-checkpoint-agent/main.py`：MCP 客户端、每步落盘的 **SQLite Checkpoint 引擎**，支持模拟崩溃与断点续跑。
+
+## 快速运行（零 API Key 即可验证机制）
+
+```bash
+cd labs/02-mcp-checkpoint-agent
+
+# 第 1 步：模拟进程在完成订单查询并落盘 Checkpoint 后突然崩溃
+python main.py --run-id run-001 --simulate-crash
+
+# 第 2 步：使用相同 run-id 从断点无缝恢复，并验证重复调用退款会被幂等拦截
+python main.py --run-id run-001 --resume
+```
+
+你会看到第二次运行时：
+- **不会重复执行 Step 1（查询订单）**，而是直接从 SQLite Checkpoint 恢复上下文；
+- Step 2 刻意连续发送两次相同 `idempotency_key` 的退款请求，第二次返回 `{"status": "idempotent_replay", "deduplicated": true}`，彻底杜绝重复扣款。
+
+## 验收清单
+
+- [ ] 用 `--simulate-crash` + `--resume` 完整复现断点续跑；
+- [ ] 修改 `main.py` 中金额为 `1599.0`（订单 `ORD-9002`），验证触发 `APPROVAL_REQUIRED` 审批红线拦截；
+- [ ] 用 SQLite 查看 `p02_state.db` 中的 `checkpoints` 与 `refunds` 两张表的落盘状态。

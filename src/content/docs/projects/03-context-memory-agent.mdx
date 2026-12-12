@@ -1,0 +1,33 @@
+---
+title: P03：上下文治理、Prefix KV Cache 与双时态记忆引擎
+description: Project Ladder 第三阶：亲手实现双时态记忆表（防记忆冲突 + 完整审计）并量化对比“破坏 vs 保护 Prefix KV Cache”的命中率差距。
+sidebar:
+  order: 3
+---
+
+> **实战项目阶梯 · L3 上下文与记忆工程** ｜ 预计耗时：60 分钟 ｜ 对应课程：[EP08 KV Cache 经济学](/agent-academy/engineering/08-ep08/) · [EP10 双时态记忆工程](/agent-academy/engineering/10-ep10/)
+
+## 本项目解决的两个生产痛点
+
+1. **记忆打架（Stale Memory Conflict）**：用户 1 月说“偏好 LangGraph”，11 月改成“偏好原生 Loop + MCP”。传统向量库直接把两条都检索塞进 Prompt，导致模型自相矛盾。
+   - **解法**：参考 Zep / Graphiti 思路，实现 **双时态记忆表（Bitemporal Memory）**——写入新事实时自动将旧事实的 `invalidated_at` 置位，查询当前态只返有效事实，同时完整保留历史变更审计轨。
+2. **KV Cache 命中率归零（账单暴涨 5–10 倍）**：把 `当前时间戳` 或 `动态记忆` 拼在 System Prompt 最前面，导致每轮请求前缀全变、Prefix Cache 彻底失效。
+   - **解法**：严格固定静态 System Prompt 与工具定义在最前，所有动态时间戳和记忆严格追加在消息尾部。
+
+## 快速运行
+
+```bash
+cd labs/03-context-memory-agent
+python main.py
+```
+
+运行后你将直接看到 3 组实测输出：
+1. **当前生效事实**：`preferred_framework` 自动收敛为 `原生 Loop + MCP`，零冲突；
+2. **变更审计轨迹**：完整记录 `LangGraph` 的生效区间与失效时间；
+3. **Prefix KV Cache 命中率对比**：反例（动态放头部）命中率接近 **`0%`**，正例（静态前缀固定）命中率 **`> 70%`**。
+
+## 验收清单
+
+- [ ] 连续两次调用 `upsert_fact` 更新同一属性，确认 `get_active_facts` 只返回最新一条；
+- [ ] 增大 `STATIC_SYSTEM_PROMPT` 长度，观察正反例 Prefix Cache 命中率剪刀差如何进一步拉大；
+- [ ] 结合 [EP08 工程深潜课](/agent-academy/engineering/08-ep08/) 为本项目增加“超长历史对话滑动摘要压缩”函数。
