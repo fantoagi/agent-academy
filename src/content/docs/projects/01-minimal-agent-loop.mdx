@@ -1,0 +1,38 @@
+---
+title: P01：手写 100 行零框架 AI Agent Runtime Loop
+description: Project Ladder 第一阶：不依赖任何第三方 Agent 框架，用纯 Python 跑通工具调用、错误观测与最大步数保护。
+sidebar:
+  order: 1
+---
+
+> **Project Ladder · L1 入门实战** ｜ 预计耗时：45 分钟 ｜ 依赖：Python 3.10+ & 任意 OpenAI 兼容 API
+
+## 项目目标
+
+在学习 LangGraph、CrewAI 或 OpenAI Agents SDK 之前，亲手用 **不超过 100 行纯 Python** 实现一个完整的 Agent 运行时，彻底消除对“框架黑盒”的恐惧：
+
+1. 定义 2 个带严格 JSON Schema 的本地工具（`get_weather` / `calc_roi`）；
+2. 实现 `while step < max_steps` 无状态循环；
+3. 捕获工具执行异常并将其格式化为 `Observation` 回传给模型，验证模型自我纠错能力；
+4. 记录每步的 Token 消耗与耗时。
+
+## 快速运行
+
+```bash
+# 1. 克隆仓库并进入 P01 目录
+git clone https://github.com/fantoagi/agent-academy.git
+cd agent-academy/labs/01-minimal-agent-loop
+
+# 2. 配置任意 OpenAI 兼容接口（支持 DeepSeek / Qwen / OpenAI / OpenRouter）
+export OPENAI_API_KEY="sk-..."
+export OPENAI_BASE_URL="https://api.openai.com/v1"
+
+# 3. 运行 100 行原生 Agent
+python main.py "帮我计算日活 5000、每用户 6 步 ReAct 的月度 Token 成本"
+```
+
+## 验收清单（完成后打勾）
+
+- [ ] 故意传入错误参数，观察 Agent 是否能读取报错并自动发起第二次正确调用；
+- [ ] 将 `max_steps` 设为 1，验证强制熔断逻辑不会陷入死循环；
+- [ ] 打印每次请求的 `prompt_tokens` 与 `cached_tokens`，观察前缀缓存变化。

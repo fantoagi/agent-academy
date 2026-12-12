@@ -1,0 +1,1126 @@
+---
+import '../styles/theme-4a.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent 学院 · Agent范（fantoAGI）一站式 AI Agent 学习与工程平台</title>
+    <meta
+      name="description"
+      content="从 Agent 到 AGI 的一线拆解与实战。27 讲双轨体系、交互式工程实验室与 4 套可运行实战项目，构建真正的一站式 AI Agent 学习平台。"
+    />
+    <link rel="icon" type="image/png" href={`${base}/brand/af-icon-512.png`} />
+    <script is:inline>
+      // 同步 Starlight 主题持久化（默认 Obsidian 深色）
+      (() => {
+        const stored = localStorage.getItem('starlight-theme');
+        const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: var(--aa-font-sans);
+        background-color: var(--aa-bg);
+        color: var(--aa-text);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        background-image:
+          linear-gradient(to right, var(--aa-grid-line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--aa-grid-line) 1px, transparent 1px);
+        background-size: 64px 64px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .container {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* 顶栏 */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: color-mix(in srgb, var(--aa-bg) 88%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--aa-border);
+      }
+
+      .navbar-inner {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+        display: block;
+      }
+
+      [data-theme='dark'] .logo-light { display: none; }
+      [data-theme='light'] .logo-dark { display: none; }
+
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+      }
+
+      .brand-title {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        font-family: var(--aa-font-mono);
+        color: var(--aa-text-muted);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        font-size: 13.5px;
+        color: var(--aa-text-muted);
+      }
+
+      .nav-links a:hover { color: var(--aa-text); }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-ghost, .btn-outline, .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        border-radius: var(--aa-radius);
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .btn-ghost {
+        padding: 7px 10px;
+        background: transparent;
+        border: 1px solid var(--aa-border);
+        color: var(--aa-text-muted);
+        font-family: var(--aa-font-mono);
+      }
+      .btn-ghost:hover {
+        color: var(--aa-text);
+        border-color: var(--aa-border-strong);
+        background: var(--aa-bg-subtle);
+      }
+
+      .btn-outline {
+        padding: 10px 18px;
+        background: var(--aa-bg-elevated);
+        border: 1px solid var(--aa-border-strong);
+        color: var(--aa-text);
+      }
+      .btn-outline:hover { background: var(--aa-surface-hover); }
+
+      .btn-primary {
+        padding: 10px 20px;
+        background: var(--aa-btn-primary-bg);
+        color: var(--aa-btn-primary-fg);
+        border: 1px solid var(--aa-btn-primary-bg);
+        font-weight: 600;
+      }
+      .btn-primary:hover { background: var(--aa-btn-primary-hover); }
+
+      .kbd {
+        font-size: 11px;
+        padding: 1px 5px;
+        border: 1px solid var(--aa-border);
+        border-radius: 4px;
+        color: var(--aa-text-faint);
+      }
+
+      /* 首屏 Split Hero */
+      .hero {
+        padding: 56px 0 44px;
+        border-bottom: 1px solid var(--aa-border);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--aa-font-mono);
+        font-size: 12px;
+        color: var(--aa-text-muted);
+        padding: 4px 10px;
+        border: 1px solid var(--aa-border);
+        border-radius: 999px;
+        background: var(--aa-bg-elevated);
+        margin-bottom: 20px;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--aa-accent-emerald);
+      }
+
+      .hero h1 {
+        font-size: clamp(32px, 4.2vw, 48px);
+        line-height: 1.14;
+        letter-spacing: -0.03em;
+        font-weight: 800;
+        margin-bottom: 16px;
+      }
+
+      .hero-desc {
+        font-size: 15.5px;
+        color: var(--aa-text-muted);
+        max-width: 560px;
+        margin-bottom: 24px;
+      }
+
+      /* 角色分流胶囊 */
+      .role-switcher {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 22px;
+      }
+
+      .role-pill {
+        padding: 7px 13px;
+        font-size: 12.5px;
+        font-weight: 500;
+        border-radius: var(--aa-radius);
+        border: 1px solid var(--aa-border);
+        background: var(--aa-bg-elevated);
+        color: var(--aa-text-muted);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .role-pill:hover {
+        border-color: var(--aa-border-strong);
+        color: var(--aa-text);
+      }
+
+      .role-pill.active {
+        background: var(--aa-btn-primary-bg);
+        color: var(--aa-btn-primary-fg);
+        border-color: var(--aa-btn-primary-bg);
+        font-weight: 600;
+      }
+
+      .role-hint {
+        font-size: 13px;
+        color: var(--aa-text-muted);
+        padding: 10px 14px;
+        border-left: 2px solid var(--aa-accent-blue);
+        background: var(--aa-bg-elevated);
+        border-top: 1px solid var(--aa-border);
+        border-right: 1px solid var(--aa-border);
+        border-bottom: 1px solid var(--aa-border);
+        border-radius: 0 var(--aa-radius) var(--aa-radius) 0;
+        margin-bottom: 24px;
+      }
+
+      .hero-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .hero-metrics {
+        margin-top: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        font-family: var(--aa-font-mono);
+        font-size: 12px;
+        color: var(--aa-text-faint);
+      }
+
+      /* 右侧实时 Agent Runtime 交互面板 */
+      .runtime-panel {
+        background: var(--aa-bg-elevated);
+        border: 1px solid var(--aa-border-strong);
+        border-radius: var(--aa-radius);
+        overflow: hidden;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--aa-border);
+        background: var(--aa-bg-subtle);
+        font-family: var(--aa-font-mono);
+        font-size: 12px;
+      }
+
+      .panel-tabs {
+        display: flex;
+        gap: 6px;
+      }
+
+      .panel-tab {
+        padding: 4px 9px;
+        border-radius: 4px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--aa-text-muted);
+        font-family: var(--aa-font-mono);
+        font-size: 11.5px;
+        cursor: pointer;
+      }
+
+      .panel-tab.active {
+        background: var(--aa-bg-elevated);
+        border-color: var(--aa-border-strong);
+        color: var(--aa-text);
+      }
+
+      .loop-stage {
+        padding: 20px 16px;
+        border-bottom: 1px solid var(--aa-border);
+      }
+
+      .loop-nodes {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .loop-node {
+        padding: 10px 8px;
+        border: 1px solid var(--aa-border);
+        border-radius: 5px;
+        background: var(--aa-bg);
+        text-align: center;
+        transition: all 0.2s ease;
+      }
+
+      .loop-node .node-idx {
+        font-family: var(--aa-font-mono);
+        font-size: 10px;
+        color: var(--aa-text-faint);
+      }
+
+      .loop-node .node-name {
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 2px;
+      }
+
+      .loop-node.active {
+        border-color: var(--aa-accent-blue);
+        box-shadow: 0 0 0 1px var(--aa-accent-blue);
+      }
+
+      .terminal-box {
+        padding: 14px 16px;
+        font-family: var(--aa-font-mono);
+        font-size: 12px;
+        line-height: 1.65;
+        min-height: 142px;
+        background: var(--aa-bg);
+      }
+
+      .term-line { color: var(--aa-text-muted); }
+      .term-line strong { color: var(--aa-text); font-weight: 600; }
+      .term-ok { color: var(--aa-accent-emerald); }
+      .term-tag { color: var(--aa-accent-blue); }
+
+      /* 通用 Section Header */
+      .section {
+        padding: 48px 0;
+        border-bottom: 1px solid var(--aa-border);
+      }
+
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .section-kicker {
+        font-family: var(--aa-font-mono);
+        font-size: 11.5px;
+        color: var(--aa-text-faint);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+
+      .section-title {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      /* 4A Bento 工作台网格 */
+      .bento-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 16px;
+      }
+
+      .bento-card {
+        background: var(--aa-bg-elevated);
+        border: 1px solid var(--aa-border);
+        border-radius: var(--aa-radius);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .bento-card:hover { border-color: var(--aa-border-strong); }
+
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .card-title {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .badge {
+        font-family: var(--aa-font-mono);
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        border: 1px solid var(--aa-border);
+        color: var(--aa-text-muted);
+      }
+
+      .badge-blue { border-color: color-mix(in srgb, var(--aa-accent-blue) 45%, transparent); color: var(--aa-accent-blue); }
+      .badge-green { border-color: color-mix(in srgb, var(--aa-accent-emerald) 45%, transparent); color: var(--aa-accent-emerald); }
+
+      /* 双轨进度卡片 */
+      .track-box {
+        border: 1px solid var(--aa-border);
+        border-radius: 5px;
+        padding: 13px 14px;
+        background: var(--aa-bg);
+      }
+
+      .track-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13.5px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .progress-bar {
+        height: 6px;
+        border-radius: 99px;
+        background: var(--aa-bg-subtle);
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 99px;
+        background: var(--aa-accent-blue);
+      }
+
+      .track-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-family: var(--aa-font-mono);
+        font-size: 11px;
+        color: var(--aa-text-faint);
+      }
+
+      /* 迷你 Pass^k 实验室 */
+      .slider-group {
+        display: grid;
+        gap: 10px;
+        font-size: 12.5px;
+      }
+
+      .slider-row {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--aa-font-mono);
+        font-size: 12px;
+        color: var(--aa-text-muted);
+      }
+
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--aa-accent-blue);
+        cursor: pointer;
+      }
+
+      .metric-bars {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid var(--aa-border);
+        border-radius: 5px;
+        background: var(--aa-bg);
+      }
+
+      .m-bar-head {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--aa-font-mono);
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+
+      /* Project Ladder */
+      .project-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .project-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 13px;
+        border: 1px solid var(--aa-border);
+        border-radius: 5px;
+        background: var(--aa-bg);
+      }
+
+      .project-item:hover { border-color: var(--aa-border-strong); }
+
+      .proj-name { font-size: 13.5px; font-weight: 600; }
+      .proj-meta { font-size: 11.5px; color: var(--aa-text-muted); margin-top: 2px; }
+
+      /* 四维单课展示 */
+      .quad-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .quad-item {
+        padding: 12px;
+        border: 1px solid var(--aa-border);
+        border-radius: 5px;
+        background: var(--aa-bg);
+      }
+
+      .quad-label {
+        font-family: var(--aa-font-mono);
+        font-size: 11px;
+        color: var(--aa-accent-blue);
+        margin-bottom: 4px;
+      }
+
+      .quad-title { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+      .quad-desc { font-size: 12px; color: var(--aa-text-muted); }
+
+      /* 3 列路线矩阵（Swiss Editorial 区块） */
+      .paths-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border: 1px solid var(--aa-border);
+        border-radius: var(--aa-radius);
+        overflow: hidden;
+        background: var(--aa-bg-elevated);
+      }
+
+      .path-col {
+        padding: 24px;
+        border-right: 1px solid var(--aa-border);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .path-col:last-child { border-right: none; }
+
+      .path-col h3 { font-size: 17px; font-weight: 700; margin: 10px 0 6px; }
+      .path-col p { font-size: 13px; color: var(--aa-text-muted); margin-bottom: 14px; }
+
+      .path-list {
+        list-style: none;
+        display: grid;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--aa-text-muted);
+      }
+
+      .path-list li {
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed var(--aa-border);
+      }
+
+      /* 页脚 */
+      .footer {
+        padding: 36px 0 48px;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .footer-watermark {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 13px;
+        color: var(--aa-text-muted);
+      }
+
+      .footer-links a:hover { color: var(--aa-text); }
+
+      @media (max-width: 960px) {
+        .hero-grid, .bento-grid, .paths-grid { grid-template-columns: 1fr; }
+        .path-col { border-right: none; border-bottom: 1px solid var(--aa-border); }
+        .path-col:last-child { border-bottom: none; }
+        .nav-links { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 顶栏 -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href={`${base}/`} class="brand-lockup">
+          <img src={`${base}/brand/af-icon-dark.png`} alt="AF Logo" class="brand-icon logo-dark" />
+          <img src={`${base}/brand/af-icon-light.png`} alt="AF Logo" class="brand-icon logo-light" />
+          <div class="brand-text">
+            <span class="brand-title">Agent 学院</span>
+            <span class="brand-sub">Agent范 · fantoAGI</span>
+          </div>
+        </a>
+
+        <nav class="nav-links" aria-label="主导航">
+          <a href={`${base}/paths/choose-your-path/`}>学习路线</a>
+          <a href={`${base}/product/01-l1/`}>产品落地篇</a>
+          <a href={`${base}/engineering/01-ep01/`}>工程深潜篇</a>
+          <a href={`${base}/labs/kv-cache-and-passk/`}>交互实验室</a>
+          <a href={`${base}/projects/01-minimal-agent-loop/`}>实战项目</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href={`${base}/paths/choose-your-path/`} class="btn-ghost" title="进入文档与全文检索">
+            搜索 <span class="kbd">⌘K</span>
+          </a>
+          <button id="themeToggle" class="btn-ghost" type="button" aria-label="切换深浅主题">
+            <span id="themeLabel">☀ 纸感浅色</span>
+          </button>
+          <a href="https://github.com/fantoagi/agent-academy" target="_blank" rel="noreferrer" class="btn-ghost">
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Section 1: Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="status-dot"></span>
+              <span>v3.0 平台架构 · 27 讲完整体系 × 4 大工程实验室 × 4 套可运行项目</span>
+            </div>
+            <h1>从 Agent 到 AGI：<br />一站式学习与工程实战平台</h1>
+            <p class="hero-desc">
+              不再停留在概念卡片。把产品架构、底层 Runtime 循环、交互式工程实验与可运行 Python/MCP 项目装进同一套学习闭环。
+            </p>
+
+            <div class="role-switcher" role="tablist" aria-label="按角色选择起点">
+              <button class="role-pill active" data-role="engineer" type="button">我是工程师 / 架构师</button>
+              <button class="role-pill" data-role="product" type="button">我是产品经理 / 应用落地</button>
+              <button class="role-pill" data-role="sprint" type="button">7 天最小可行 Agent 冲刺</button>
+            </div>
+
+            <div id="roleHint" class="role-hint">
+              推荐起点：<strong>工程深潜篇（EP01–EP14）</strong>，手写 100 行无状态循环，掌握 KV Cache、MCP 与 pass^k 评测。
+            </div>
+
+            <div class="hero-cta-row">
+              <a id="primaryCta" href={`${base}/engineering/01-ep01/`} class="btn-primary">
+                进入 工程深潜篇深潜 →
+              </a>
+              <a href={`${base}/projects/01-minimal-agent-loop/`} class="btn-outline">
+                查看 Project Ladder 实战源码
+              </a>
+            </div>
+
+            <div class="hero-metrics">
+              <span>• 13 讲产品架构 + 14 讲底层工程</span>
+              <span>• 配套 Agent范 系列中长视频</span>
+              <span>• GitHub Pages 开源免费</span>
+            </div>
+          </div>
+
+          <!-- 右侧实时交互 Runtime 预览 -->
+          <div class="runtime-panel">
+            <div class="panel-header">
+              <div class="panel-tabs">
+                <button class="panel-tab active" data-trace="react" type="button">react_agent.py</button>
+                <button class="panel-tab" data-trace="mcp" type="button">mcp_eval_loop.py</button>
+              </div>
+              <button id="stepTraceBtn" class="panel-tab active" type="button">▶ 步进演示</button>
+            </div>
+
+            <div class="loop-stage">
+              <div class="loop-nodes" id="loopNodes">
+                <div class="loop-node active" data-step="0">
+                  <div class="node-idx">01</div>
+                  <div class="node-name">Context</div>
+                </div>
+                <div class="loop-node" data-step="1">
+                  <div class="node-idx">02</div>
+                  <div class="node-name">Reason</div>
+                </div>
+                <div class="loop-node" data-step="2">
+                  <div class="node-idx">03</div>
+                  <div class="node-name">Tool / MCP</div>
+                </div>
+                <div class="loop-node" data-step="3">
+                  <div class="node-idx">04</div>
+                  <div class="node-name">Observe</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="terminalBox" class="terminal-box">
+              <div class="term-line"><span class="term-tag">$</span> python labs/01-minimal-agent-loop/run.py</div>
+              <div class="term-line"><strong>[Context]</strong> System Prompt + Prefix KV Cache 命中 (92.4%)</div>
+              <div class="term-line"><strong>[Reason]</strong> 拆解任务：先拉取工单历史，再校验退款权限边界</div>
+              <div class="term-line"><strong>[Action]</strong> call tool: <code>mcp.crm.get_order(id="ORD-8821")</code></div>
+              <div class="term-line term-ok">✓ Loop 2/2 完成 · 耗时 214ms · pass^3 = 0.86</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: 4A Bento 工作台 -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">01 // INTERACTIVE WORKBENCH</div>
+              <h2 class="section-title">为什么是“一站式平台”，而不是静态文档</h2>
+            </div>
+            <a href={`${base}/labs/kv-cache-and-passk/`} class="btn-ghost">进入全部实验室 →</a>
+          </div>
+
+          <div class="bento-grid">
+            <!-- Card 1: 双轨进度 -->
+            <div class="bento-card">
+              <div class="card-top">
+                <span class="card-title">两大核心篇章全景（共 27 讲）</span>
+                <span class="badge badge-blue">27 讲独立 MDX 路由</span>
+              </div>
+
+              <div style="display: grid; gap: 12px;">
+                <a href={`${base}/product/01-l1/`} class="track-box">
+                  <div class="track-row">
+                    <span>产品落地篇 · 产品与应用架构（5 阶段 · 13 讲）</span>
+                    <span class="badge">L1</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" style="width: 38%;"></div></div>
+                  <div class="track-tags">
+                    <span>System Prompt</span><span>· ReAct</span><span>· Agentic UX</span><span>· ROI 与 PRD</span>
+                  </div>
+                </a>
+
+                <a href={`${base}/engineering/01-ep01/`} class="track-box">
+                  <div class="track-row">
+                    <span>工程深潜篇 · 底层机制与生产系统（4 模块 · 14 讲）</span>
+                    <span class="badge badge-green">L2–L3</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" style="width: 22%; background: var(--aa-accent-emerald);"></div></div>
+                  <div class="track-tags">
+                    <span>100 行 Loop</span><span>· ACI & CodeAct</span><span>· KV Cache</span><span>· OWASP 2026</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 2: 实时 Pass^k 交互实验室 -->
+            <div class="bento-card">
+              <div class="card-top">
+                <span class="card-title">实时实验室：pass@k vs pass^k 剪刀差</span>
+                <span class="badge badge-green">LIVE WIDGET</span>
+              </div>
+
+              <div class="slider-group">
+                <div>
+                  <div class="slider-row">
+                    <span>单次任务成功率 p</span>
+                    <strong id="pVal">0.85</strong>
+                  </div>
+                  <input id="pSlider" type="range" min="0.5" max="0.99" step="0.01" value="0.85" />
+                </div>
+                <div>
+                  <div class="slider-row">
+                    <span>连续执行 / 重复次数 k</span>
+                    <strong id="kVal">5</strong>
+                  </div>
+                  <input id="kSlider" type="range" min="1" max="10" step="1" value="5" />
+                </div>
+              </div>
+
+              <div class="metric-bars">
+                <div>
+                  <div class="m-bar-head">
+                    <span>pass@k（至少成功一次）</span>
+                    <strong id="passAtK" style="color: var(--aa-accent-emerald);">99.9%</strong>
+                  </div>
+                  <div class="progress-bar">
+                    <div id="passAtKBar" class="progress-fill" style="width: 99.9%; background: var(--aa-accent-emerald);"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="m-bar-head">
+                    <span>pass^k（连续 k 次全对 · 生产可靠度）</span>
+                    <strong id="passPowK" style="color: var(--aa-accent-amber);">44.4%</strong>
+                  </div>
+                  <div class="progress-bar">
+                    <div id="passPowKBar" class="progress-fill" style="width: 44.4%; background: var(--aa-accent-amber);"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Project Ladder -->
+            <div class="bento-card">
+              <div class="card-top">
+                <span class="card-title">Project Ladder · 从 100 行代码到生产 Capstone</span>
+                <span class="badge">可运行源码</span>
+              </div>
+
+              <div class="project-list">
+                <a href={`${base}/projects/01-minimal-agent-loop/`} class="project-item">
+                  <div>
+                    <div class="proj-name">P01 · 100 行零框架 Agent Runtime Loop</div>
+                    <div class="proj-meta">纯 Python + OpenAI 兼容接口 + 错误重试</div>
+                  </div>
+                  <span class="badge badge-green">Colab / GitHub</span>
+                </a>
+                <a href={`${base}/projects/01-minimal-agent-loop/`} class="project-item">
+                  <div>
+                    <div class="proj-name">P02 · MCP 工具协议 + Checkpoint 断点恢复</div>
+                    <div class="proj-meta">幂等防重 + 约束解码 + 沙盒工具调用</div>
+                  </div>
+                  <span class="badge">L2 实战</span>
+                </a>
+                <a href={`${base}/projects/01-minimal-agent-loop/`} class="project-item">
+                  <div>
+                    <div class="proj-name">P03 · 上下文治理与双时态记忆 Agent</div>
+                    <div class="proj-meta">Prefix KV Cache 友好结构 + Mem0 / Zep 思路</div>
+                  </div>
+                  <span class="badge">L3 实战</span>
+                </a>
+                <a href={`${base}/projects/01-minimal-agent-loop/`} class="project-item">
+                  <div>
+                    <div class="proj-name">P04 · 生产级 Evals + OTel + OWASP 防线 Capstone</div>
+                    <div class="proj-meta">20 条基准评测集 + pass^k 回归脚本 + ADLC 验收</div>
+                  </div>
+                  <span class="badge badge-blue">结业认证</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 4: 四维单课体验 -->
+            <div class="bento-card">
+              <div class="card-top">
+                <span class="card-title">四维单课标准（每讲完整闭环）</span>
+                <span class="badge">4-IN-1 LESSON</span>
+              </div>
+
+              <div class="quad-grid">
+                <div class="quad-item">
+                  <div class="quad-label">01 // WATCH</div>
+                  <div class="quad-title">Agent范 视频精讲</div>
+                  <div class="quad-desc">嵌入 L1/L2-L3 配套中长视频，10 分钟建立直觉心智模型。</div>
+                </div>
+                <div class="quad-item">
+                  <div class="quad-label">02 // READ</div>
+                  <div class="quad-title">深度图文教材</div>
+                  <div class="quad-desc">独立 URL + 架构图 + 一手论文数据 + 工程权衡矩阵。</div>
+                </div>
+                <div class="quad-item">
+                  <div class="quad-label">03 // EXPLORE</div>
+                  <div class="quad-title">内嵌交互实验室</div>
+                  <div class="quad-desc">ReAct / KV Cache / OWASP 攻防沙盒直接嵌在章节正文。</div>
+                </div>
+                <div class="quad-item">
+                  <div class="quad-label">04 // BUILD</div>
+                  <div class="quad-title">可运行代码与评测</div>
+                  <div class="quad-desc">配套 Python 脚本、Colab 一键运行与随堂检验。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Swiss Editorial 3 列路线矩阵 -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">02 // LEARNING PATH MATRIX</div>
+              <h2 class="section-title">按你的目标选择学习路线</h2>
+            </div>
+            <a href={`${base}/paths/choose-your-path/`} class="btn-ghost">完整选课指南 →</a>
+          </div>
+
+          <div class="paths-grid">
+            <div class="path-col">
+              <div>
+                <span class="badge badge-blue">产品与业务视角</span>
+                <h3>01 · 产品与业务落地路线</h3>
+                <p>适合产品经理、AI 应用负责人与业务架构师，从需求边界到 ROI 验收。</p>
+                <ul class="path-list">
+                  <li><span>第一阶段：从 Chatbot 到 Agent</span><span>2 讲</span></li>
+                  <li><span>第二阶段：Prompt、规划、工具与记忆</span><span>4 讲</span></li>
+                  <li><span>第三阶段：Multi-Agent 与生产护栏</span><span>2 讲</span></li>
+                  <li><span>第四/五阶段：MCP×A2A 与行业蓝图</span><span>5 讲</span></li>
+                </ul>
+              </div>
+              <a href={`${base}/product/01-l1/`} class="btn-outline">开始学习产品落地篇 →</a>
+            </div>
+
+            <div class="path-col">
+              <div>
+                <span class="badge badge-green">工程与底层视角</span>
+                <h3>02 · 底层机制与工程深潜</h3>
+                <p>适合后端/算法/AI 工程师，穿透框架表象，掌握生产级可靠 Agent 系统。</p>
+                <ul class="path-list">
+                  <li><span>模块一：错误复利、无状态循环与持久化</span><span>EP01–03</span></li>
+                  <li><span>模块二：ACI、CodeAct、GUI/语音与协议栈</span><span>EP04–07</span></li>
+                  <li><span>模块三：KV Cache、长运行 Harness 与记忆</span><span>EP08–11</span></li>
+                  <li><span>模块四：RLVR、pass^k 评测与 ADLC</span><span>EP12–14</span></li>
+                </ul>
+              </div>
+              <a href={`${base}/engineering/01-ep01/`} class="btn-primary">开始学习工程深潜篇 →</a>
+            </div>
+
+            <div class="path-col">
+              <div>
+                <span class="badge">7 天实战冲刺</span>
+                <h3>03 · 7 天实战冲刺路线</h3>
+                <p>不想从头啃理论？按“原理 → 手写 → 协议 → 评测” 7 天做出可展示作品。</p>
+                <ul class="path-list">
+                  <li><span>Day 1–2：手写 100 行原生 Loop</span><span>P01</span></li>
+                  <li><span>Day 3–4：接入 MCP 工具与断点恢复</span><span>P02</span></li>
+                  <li><span>Day 5：Context 压缩与 KV Cache 调优</span><span>Lab</span></li>
+                  <li><span>Day 6–7：搭建 20 题 Eval 与上线清单</span><span>P04</span></li>
+                </ul>
+              </div>
+              <a href={`${base}/projects/01-minimal-agent-loop/`} class="btn-outline">启动 7 天冲刺 →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src={`${base}/brand/af-logo-dark.png`} alt="Agent范" class="footer-watermark logo-dark" />
+          <img src={`${base}/brand/af-logo-light.png`} alt="Agent范" class="footer-watermark logo-light" />
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">Agent 学院 · Agent范（fantoAGI）</div>
+            <div style="font-size: 12px; color: var(--aa-text-muted);">从 Agent 到 AGI 的一线拆解与实战 · Astro Starlight v3.0</div>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href={`${base}/paths/choose-your-path/`}>学习路线</a>
+          <a href={`${base}/labs/kv-cache-and-passk/`}>工程实验室</a>
+          <a href="https://github.com/fantoagi/agent-academy" target="_blank" rel="noreferrer">GitHub 仓库</a>
+          <a href="https://github.com/fantoagi/ai-learning-hub" target="_blank" rel="noreferrer">AI Learning Hub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      // 1. 深浅双态切换（与 Starlight 共享 localStorage key）
+      const themeBtn = document.getElementById('themeToggle');
+      const themeLabel = document.getElementById('themeLabel');
+      function syncThemeUI() {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        themeLabel.textContent = current === 'dark' ? '☀ 纸感浅色' : '☾ 黑曜石深色';
+      }
+      syncThemeUI();
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('starlight-theme', next);
+        syncThemeUI();
+      });
+
+      // 2. 角色分流联动
+      const roleConfig = {
+        engineer: {
+          hint: '推荐起点：<strong>工程深潜篇（EP01–EP14）</strong>，手写 100 行无状态循环，掌握 KV Cache、MCP 与 pass^k 评测。',
+          cta: '进入 工程深潜篇深潜 →',
+          href: `${document.querySelector('a.brand-lockup').getAttribute('href')}engineering/01-ep01/`
+        },
+        product: {
+          hint: '推荐起点：<strong>产品落地篇（第 1–13 讲）</strong>，覆盖五要素架构、Agentic UX、ROI 测算与 PRD 生成器。',
+          cta: '进入 产品落地篇架构 →',
+          href: `${document.querySelector('a.brand-lockup').getAttribute('href')}product/01-l1/`
+        },
+        sprint: {
+          hint: '推荐起点：<strong>Project Ladder 实战阶梯</strong>，跳过冗长铺垫，7 天内从 100 行原生 Loop 跑通带 Eval 的生产 Agent。',
+          cta: '直达 P01 实战项目 →',
+          href: `${document.querySelector('a.brand-lockup').getAttribute('href')}projects/01-minimal-agent-loop/`
+        }
+      };
+
+      document.querySelectorAll('.role-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.role-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const cfg = roleConfig[btn.dataset.role];
+          document.getElementById('roleHint').innerHTML = cfg.hint;
+          const cta = document.getElementById('primaryCta');
+          cta.textContent = cfg.cta;
+          cta.setAttribute('href', cfg.href);
+        });
+      });
+
+      // 3. 右侧 Runtime Loop 交互步进
+      const traces = {
+        react: [
+          ['$ python labs/01-minimal-agent-loop/run.py', '[Context] System Prompt + Prefix KV Cache 命中 (92.4%)'],
+          ['[Reason] 拆解任务：先拉取工单历史，再校验退款权限边界', '[Check] 约束解码 Schema 校验通过'],
+          ['[Action] call tool: mcp.crm.get_order(id="ORD-8821")', '[Guardrail] OWASP 参数白名单放行'],
+          ['[Observe] 返回订单金额 ¥299 · 状态：已签收 3 天', '✓ Loop 2/2 完成 · 耗时 214ms · pass^3 = 0.86']
+        ],
+        mcp: [
+          ['$ python labs/04-evals-adlc/eval_runner.py --k=5', '[Context] 加载 20 条真实业务边界评测集'],
+          ['[Reason] 路由至 MCP Server: filesystem + postgres_readonly', '[Checkpoint] 持久化 State ID #cp_904a'],
+          ['[Action] 执行 5 次独立采样并采集 OpenTelemetry Span', '[Cost] 启用 Prefix Cache 节省输入成本 71.2%'],
+          ['[Observe] pass@5 = 99.8% | pass^5 = 77.4% | 拦截注入 4/4', '✓ ADLC 回归门禁通过 · 可发布生产环境']
+        ]
+      };
+      let activeTrace = 'react';
+      let currentStep = 0;
+
+      function renderTrace() {
+        document.querySelectorAll('#loopNodes .loop-node').forEach((n, idx) => {
+          n.classList.toggle('active', idx === currentStep);
+        });
+        const lines = traces[activeTrace].slice(0, currentStep + 1).flat();
+        const box = document.getElementById('terminalBox');
+        box.innerHTML = lines
+          .map((l) => {
+            if (l.startsWith('✓')) return `<div class="term-line term-ok">${l}</div>`;
+            if (l.startsWith('$')) return `<div class="term-line"><span class="term-tag">$</span> ${l.slice(2)}</div>`;
+            return `<div class="term-line">${l.replace(/^(\[[^\]]+\])/, '<strong>$1</strong>')}</div>`;
+          })
+          .join('');
+      }
+
+      document.querySelectorAll('.panel-tab[data-trace]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.panel-tab[data-trace]').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          activeTrace = tab.dataset.trace;
+          currentStep = 0;
+          renderTrace();
+        });
+      });
+
+      document.getElementById('stepTraceBtn').addEventListener('click', () => {
+        currentStep = (currentStep + 1) % 4;
+        renderTrace();
+      });
+
+      // 4. 实时 Pass@k vs Pass^k 滑块实验室
+      const pSlider = document.getElementById('pSlider');
+      const kSlider = document.getElementById('kSlider');
+      function updatePassK() {
+        const p = parseFloat(pSlider.value);
+        const k = parseInt(kSlider.value, 10);
+        document.getElementById('pVal').textContent = p.toFixed(2);
+        document.getElementById('kVal').textContent = k;
+        const passAtK = (1 - Math.pow(1 - p, k)) * 100;
+        const passPowK = Math.pow(p, k) * 100;
+        document.getElementById('passAtK').textContent = passAtK.toFixed(1) + '%';
+        document.getElementById('passAtKBar').style.width = Math.min(100, passAtK) + '%';
+        document.getElementById('passPowK').textContent = passPowK.toFixed(1) + '%';
+        document.getElementById('passPowKBar').style.width = Math.min(100, passPowK) + '%';
+      }
+      pSlider.addEventListener('input', updatePassK);
+      kSlider.addEventListener('input', updatePassK);
+      updatePassK();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+/* Agent 学院 v3.0 — 4A 双态设计系统 (Obsidian Dark + Swiss Paper Light) */
+:root,
+[data-theme='dark'] {
+  --aa-bg: #0b0d12;
+  --aa-bg-elevated: #11151d;
+  --aa-bg-subtle: #161b26;
+  --aa-surface-hover: #1b2230;
+  --aa-border: rgba(248, 248, 246, 0.12);
+  --aa-border-strong: rgba(248, 248, 246, 0.24);
+  --aa-grid-line: rgba(248, 248, 246, 0.045);
+  --aa-text: #f8f8f6;
+  --aa-text-muted: #9aa3b2;
+  --aa-text-faint: #667085;
+  --aa-btn-primary-bg: #f8f8f6;
+  --aa-btn-primary-fg: #0b0d12;
+  --aa-btn-primary-hover: #e2e4e8;
+  /* 语义数据色（仅用于图表、状态与指标） */
+  --aa-accent-blue: #3b82f6;
+  --aa-accent-emerald: #10b981;
+  --aa-accent-amber: #f59e0b;
+  --aa-accent-rose: #f43f5e;
+  --aa-radius: 6px;
+  --aa-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --aa-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Starlight 文档页变量映射 */
+  --sl-color-bg: #0b0d12;
+  --sl-color-bg-nav: #0b0d12;
+  --sl-color-bg-sidebar: #0e1118;
+  --sl-color-hairline: rgba(248, 248, 246, 0.12);
+  --sl-color-hairline-light: rgba(248, 248, 246, 0.08);
+  --sl-color-text: #e6e8ec;
+  --sl-color-white: #f8f8f6;
+  --sl-color-accent-low: #172033;
+  --sl-color-accent: #3b82f6;
+  --sl-color-accent-high: #dbeafe;
+}
+
+[data-theme='light'] {
+  --aa-bg: #f8f8f6;
+  --aa-bg-elevated: #ffffff;
+  --aa-bg-subtle: #f1f1ee;
+  --aa-surface-hover: #eaeae5;
+  --aa-border: rgba(11, 13, 18, 0.12);
+  --aa-border-strong: rgba(11, 13, 18, 0.28);
+  --aa-grid-line: rgba(11, 13, 18, 0.05);
+  --aa-text: #0b0d12;
+  --aa-text-muted: #4b5563;
+  --aa-text-faint: #6b7280;
+  --aa-btn-primary-bg: #0b0d12;
+  --aa-btn-primary-fg: #f8f8f6;
+  --aa-btn-primary-hover: #232836;
+  --aa-accent-blue: #2563eb;
+  --aa-accent-emerald: #059669;
+  --aa-accent-amber: #d97706;
+  --aa-accent-rose: #e11d48;
+
+  /* Starlight 文档页变量映射 */
+  --sl-color-bg: #f8f8f6;
+  --sl-color-bg-nav: #f8f8f6;
+  --sl-color-bg-sidebar: #f3f3ef;
+  --sl-color-hairline: rgba(11, 13, 18, 0.12);
+  --sl-color-hairline-light: rgba(11, 13, 18, 0.08);
+  --sl-color-text: #1f2430;
+  --sl-color-white: #0b0d12;
+  --sl-color-accent-low: #eff6ff;
+  --sl-color-accent: #2563eb;
+  --sl-color-accent-high: #1e3a8a;
+}
+
+/* Starlight 顶栏 Logo 高度微调 */
+.site-title img {
+  height: 26px !important;
+  width: auto !important;
+}
