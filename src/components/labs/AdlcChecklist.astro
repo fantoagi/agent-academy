@@ -1,0 +1,160 @@
+---
+const uid = 'aa_adlc_checklist';
+const items = [
+  { id: 'c01', cat: '架构边界', text: '已确认该场景确实需要 Agent（非确定性 Workflow 可解），且设置了 max_steps 硬上限' },
+  { id: 'c02', cat: '成本缓存', text: 'System Prompt 与 tools[] 排序字节级固定，动态时间戳/记忆严格尾部追加（KV Cache 命中率 ≥ 70%）' },
+  { id: 'c03', cat: '工具契约', text: '所有工具参数已启用约束解码 / JSON Schema 校验，错误信息结构化回传模型' },
+  { id: 'c04', cat: '断点幂等', text: '多步状态每步落盘 Checkpoint，所有外部写操作（退款/发信/下单）绑定确定性 Idempotency Key' },
+  { id: 'c05', cat: '记忆治理', text: '长期记忆区分当前有效态与历史审计轨（双时态/时间戳），避免旧偏好冲突污染' },
+  { id: 'c06', cat: '安全防线', text: '外部不可信文本与系统指令显式隔离（XML/边界标记），前置规则拦截直接/间接 Prompt 注入' },
+  { id: 'c07', cat: '审批红线', text: '高危动作（超额退款、删除数据、外发邮件）强制挂起触发 Human-in-the-Loop 确认卡片' },
+  { id: 'c08', cat: '沙盒隔离', text: 'CodeAct / 浏览器执行环境与生产内网隔离，具备超时强杀与无凭据挂载限制' },
+  { id: 'c09', cat: '离线评测', text: '建立 ≥ 20 条真实业务边界回归集，CI 门禁校验 pass^k 与 OWASP 注入 100% 拦截' },
+  { id: 'c10', cat: '裁判校准', text: 'LLM-as-a-Judge 采用二值 PASS/FAIL 且经人工金标验证 TPR ≥ 0.90、TNR ≥ 0.90' },
+  { id: 'c11', cat: '可观测性', text: '接入 OpenTelemetry GenAI Span 追踪延迟/成本/缓存率，且默认关闭 PII 明文落盘' },
+  { id: 'c12', cat: '灰度熔断', text: '具备全局 Kill Switch、单任务预算熔断、Shadow Mode 影子流量与线上异常 Trace 回流机制' },
+];
+---
+
+<section class="aa-adlc" data-adlc={uid}>
+  <header class="aa-adlc-head">
+    <div>
+      <span class="aa-adlc-kicker">ADLC LAUNCH GATE // 生产上线前 12 项硬核核查表</span>
+      <h4>交互式生产验收清单（勾选进度自动保存）</h4>
+    </div>
+    <span class="aa-adlc-badge" data-out="badge">0 / 12 已通过</span>
+  </header>
+
+  <div class="aa-adlc-grid">
+    {items.map((it) => (
+      <label class="aa-adlc-item">
+        <input type="checkbox" value={it.id} data-cat={it.cat} data-text={it.text} />
+        <span class="aa-adlc-cat">{it.cat}</span>
+        <span class="aa-adlc-txt">{it.text}</span>
+      </label>
+    ))}
+  </div>
+
+  <footer class="aa-adlc-foot">
+    <span data-out="verdict">请逐项核查后导出 Markdown 验收报告，可直接贴入 PR / 上线评审单。</span>
+    <button type="button" class="aa-adlc-btn" data-action="copy">复制 Markdown 验收报告</button>
+  </footer>
+</section>
+
+<style>
+  .aa-adlc {
+    margin: 1.5rem 0;
+    padding: 18px;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.3));
+    border-radius: 8px;
+    background: var(--aa-bg-elevated, var(--sl-color-bg-sidebar));
+  }
+  .aa-adlc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--aa-border, rgba(128,128,128,0.2));
+  }
+  .aa-adlc-kicker { display: block; font-family: monospace; font-size: 11px; color: var(--aa-text-faint, #8892a6); }
+  .aa-adlc-head h4 { margin: 4px 0 0; font-size: 16px; }
+  .aa-adlc-badge {
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--aa-accent-emerald, #10b981);
+    color: var(--aa-accent-emerald, #10b981);
+  }
+  .aa-adlc-grid { display: grid; gap: 8px; }
+  .aa-adlc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--aa-border, rgba(128,128,128,0.2));
+    border-radius: 5px;
+    background: var(--aa-bg, rgba(128,128,128,0.03));
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .aa-adlc-item input { margin-top: 3px; accent-color: var(--aa-accent-emerald, #10b981); }
+  .aa-adlc-cat {
+    font-family: monospace;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.3));
+    flex-shrink: 0;
+  }
+  .aa-adlc-foot {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--aa-border, rgba(128,128,128,0.2));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+  }
+  .aa-adlc-btn {
+    padding: 6px 13px;
+    border-radius: 5px;
+    border: 1px solid var(--aa-accent-blue, #3b82f6);
+    background: var(--aa-accent-blue, #3b82f6);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+
+<script is:inline define:vars={{ uid }}>
+  (() => {
+    const KEY = 'agent_academy_v3_adlc';
+    const root = document.querySelector(`[data-adlc="${uid}"]`);
+    if (!root) return;
+    const boxes = Array.from(root.querySelectorAll('input[type="checkbox"]'));
+    const badge = root.querySelector('[data-out="badge"]');
+    const verdict = root.querySelector('[data-out="verdict"]');
+    const copyBtn = root.querySelector('[data-action="copy"]');
+
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { saved = []; }
+    boxes.forEach((b) => { b.checked = saved.includes(b.value); });
+
+    function update() {
+      const checked = boxes.filter((b) => b.checked).map((b) => b.value);
+      localStorage.setItem(KEY, JSON.stringify(checked));
+      const n = checked.length;
+      badge.textContent = `${n} / ${boxes.length} 已通过`;
+      verdict.textContent = n === boxes.length
+        ? '✅ 全部 12 项 ADLC 门禁通过！具备生产灰度发布条件。'
+        : `当前完成度 ${Math.round((n / boxes.length) * 100)}%，尚有 ${boxes.length - n} 项待补齐。`;
+    }
+
+    boxes.forEach((b) => b.addEventListener('change', update));
+    copyBtn.addEventListener('click', async () => {
+      const lines = ['## AI Agent 生产上线 ADLC 12 项验收报告', ''];
+      boxes.forEach((b) => {
+        lines.push(`- [${b.checked ? 'x' : ' '}] **${b.dataset.cat}**：${b.dataset.text}`);
+      });
+      const done = boxes.filter((b) => b.checked).length;
+      lines.push('', `> 验收结果：${done} / ${boxes.length} 通过（生成自 Agent 学院 ADLC Checklist）`);
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        copyBtn.textContent = '✓ 已复制 Markdown 报告';
+        setTimeout(() => { copyBtn.textContent = '复制 Markdown 验收报告'; }, 2000);
+      } catch {
+        copyBtn.textContent = '请手动允许剪贴板权限';
+      }
+    });
+    update();
+  })();
+</script>

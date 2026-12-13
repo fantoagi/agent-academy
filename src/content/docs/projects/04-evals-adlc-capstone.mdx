@@ -5,6 +5,8 @@ sidebar:
   order: 4
 ---
 
+import AdlcChecklist from '../../../components/labs/AdlcChecklist.astro';
+
 > **实战项目阶梯 · L4 毕业项目（ADLC 闭环）** ｜ 预计耗时：90 分钟 ｜ 对应课程：[EP13 评测科学](/agent-academy/engineering/13-ep13/) · [EP14 OTel 与 OWASP 2026](/agent-academy/engineering/14-ep14/)
 :::tip[免本地配置 · 浏览器一键运行]
 不想在本地配置 Python 环境？直接打开配套 Google Colab 交互实验本，零 API Key 即可跑通 P02–P04 核心机制：
@@ -35,3 +37,8 @@ python eval_runner.py --k 5
 - [ ] 将 `simulated_agent_decide` 替换为你自己在 P01/P02 构建的真实 Agent 函数；
 - [ ] 在 `dataset.jsonl` 中扩充至少 10 条你真实业务场景的边界用例（凑满 20 条黄金评测集）；
 - [ ] 将 `python eval_runner.py --k 5` 加入 `.github/workflows/`，体验一次“改坏 Prompt 自动触发 CI 红灯拦截”。
+
+
+## 交互式 ADLC 上线前 12 项验收清单
+
+<AdlcChecklist />

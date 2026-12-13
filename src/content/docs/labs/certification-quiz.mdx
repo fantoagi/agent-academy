@@ -1,0 +1,19 @@
+---
+title: "通关测验与 ADLC 12 项上线验收清单"
+description: "对标一线生产工程标准的 8 题即时判分测验 + 可一键导出 Markdown 报告的 ADLC 12 项上线前硬核核查表。"
+sidebar:
+  order: 2
+---
+
+import ModuleQuiz from '../../../components/labs/ModuleQuiz.astro';
+import AdlcChecklist from '../../../components/labs/AdlcChecklist.astro';
+
+> **交互式检验与上线验收台** ｜ 成绩与勾选进度自动保存在本地浏览器
+
+学完「产品落地篇」与「工程深潜篇」后，用下面两套工具完成闭环检验：
+1. **8 题核心通关测验**：覆盖错误复利、KV Cache 前缀经济学、AAIF 协议栈、`pass^k`、幂等防重、双时态记忆、OWASP 间接注入与裁判 `TNR` 校准；
+2. **ADLC 12 项上线核查表**：每次准备把 Agent 推向灰度/生产前逐项打勾，一键复制 Markdown 验收报告贴入 PR 或评审单。
+
+<ModuleQuiz />
+
+<AdlcChecklist />

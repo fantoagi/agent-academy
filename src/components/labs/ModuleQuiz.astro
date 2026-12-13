@@ -1,0 +1,248 @@
+---
+const uid = 'aa_cert_quiz';
+const questions = [
+  {
+    q: '1. 某 10 步自主 Agent 单步成功率为 90%，在无确定性护栏与校验回路时，端到端全链路成功率约为多少？',
+    opts: ['90.0%', '72.9%', '34.9%', '10.0%'],
+    ans: 2,
+    exp: '0.9^10 ≈ 0.3487（34.9%）。这就是 EP01 强调的错误复利定律：能用确定性 Workflow 锁定的步骤绝不交给自由循环。'
+  },
+  {
+    q: '2. 为什么在 System Prompt 第一行写入精确到秒的 current_time 会导致多轮 Agent 账单暴涨 5–10 倍？',
+    opts: ['模型解析时间格式消耗大量输出 Token', '破坏了 Prefix KV Cache 的字节级前缀一致，缓存命中率归零', '触发了工具调用死循环', '导致 JSON Schema 约束解码失效'],
+    ans: 1,
+    exp: 'Prompt Caching 严格按第 0 个 Token 起的连续字节前缀做哈希匹配，头部插入动态时间戳会让每轮请求前缀全部失效。'
+  },
+  {
+    q: '3. 关于 MCP、Skills 与 A2A 协议栈（AAIF）的分工，以下哪项描述最准确？',
+    opts: ['三者互相竞争，生产中只能选一个', 'MCP 管模型到工具/数据，Skills 管领域 SOP，A2A 管跨主体智能体协作', 'A2A 用来替代 JSON Schema，MCP 用来替代向量库', 'Skills 只能在浏览器前端运行'],
+    ans: 1,
+    exp: '垂直用 MCP 接工具与数据、过程用 Skills 沉淀可复用 SOP、水平用 A2A 做跨团队/跨组织的异步任务协同。'
+  },
+  {
+    q: '4. 某客服退款 Agent 单次任务成功率 p = 0.80。录演示视频跑 3 次至少成一次的 pass@3，与线上连续服务 3 位客户全对的 pass^3 分别是多少？',
+    opts: ['pass@3 = 99.2%，pass^3 = 51.2%', 'pass@3 = 80.0%，pass^3 = 80.0%', 'pass@3 = 51.2%，pass^3 = 99.2%', 'pass@3 = 95.0%，pass^3 = 64.0%'],
+    ans: 0,
+    exp: 'pass@3 = 1 - (1 - 0.8)^3 = 99.2%；pass^3 = 0.8^3 = 51.2%。生产上线必须盯住 pass^k。'
+  },
+  {
+    q: '5. 写操作工具（如 issue_refund）在网络超时重试时，最核心的防重复打款机制是什么？',
+    opts: ['在 System Prompt 里写“千万不要重复调用退款”', '基于业务任务 ID 生成确定性 Idempotency Key 并在服务端落库去重', '把模型 temperature 调成 0', '缩短 API 超时时间'],
+    ans: 1,
+    exp: 'Prompt 只是软约束，网络层或 Checkpoint 重试必须靠服务端确定性 Idempotency Key 保证资金只扣一次。'
+  },
+  {
+    q: '6. 用户 1 月偏好“LangGraph”，11 月改为“原生 Loop + MCP”。哪种记忆架构能彻底避免检索出两条冲突偏好？',
+    opts: ['纯向量余弦相似度 Top-10 拼接', '双时态记忆（Bitemporal Memory）：写入新事实时把旧事实 invalidated_at 置位', '每次对话清空全部历史记忆', '把所有记忆写死在 System Prompt 头部'],
+    ans: 1,
+    exp: '双时态记忆区分有效态（invalidated_at IS NULL）与历史审计轨，查询当前态零冲突且保留完整变更史。'
+  },
+  {
+    q: '7. 防御工单/邮件中的间接 Prompt 注入（OWASP ASI01），为什么仅靠 System Prompt 警告无法根治？',
+    opts: ['因为 System Prompt 有 500 字长度限制', 'LLM 把指令与外部数据拼在同一 Token 序列计算注意力，不存在硬件级特权环', '因为模型不支持中文安全指令', '因为 JSON 输出模式会自动忽略 System Prompt'],
+    ans: 1,
+    exp: '根治间接注入必须靠确定性工程防线：数据/指令隔离 + 工具参数白名单 + 高危动作强制 Human-in-the-Loop。'
+  },
+  {
+    q: '8. 校准 LLM-as-a-Judge 裁判模型时，为什么除了 TPR（真阳性率）还必须严格卡住 TNR（真阴性率 ≥ 0.90）？',
+    opts: ['TNR 决定 API 延迟', '只会无脑给 PASS 的裁判 TPR=1.0 但 TNR=0.0，会放过所有线上致命失败', 'TNR 用来计算 KV Cache 命中率', 'TNR 越高 Token 越便宜'],
+    ans: 1,
+    exp: 'TNR 衡量“真正失败的样本被裁判抓住的比例”，TNR 不达标意味着 CI 门禁形同虚设。'
+  }
+];
+---
+
+<section class="aa-quiz" data-quiz={uid}>
+  <header class="aa-quiz-head">
+    <div>
+      <span class="aa-quiz-kicker">CERTIFICATION QUIZ // 综合能力通关自测</span>
+      <h4>AI Agent 工程核心 8 题通关测验（目标 ≥ 7/8）</h4>
+    </div>
+    <span class="aa-quiz-score" data-out="score">未作答 · 0 / 8</span>
+  </header>
+
+  <div class="aa-quiz-list">
+    {questions.map((item, qi) => (
+      <div class="aa-q-card" data-qi={qi} data-ans={item.ans}>
+        <div class="aa-q-title">{item.q}</div>
+        <div class="aa-q-opts">
+          {item.opts.map((opt, oi) => (
+            <button type="button" class="aa-q-opt" data-oi={oi}>
+              <span class="aa-q-letter">{String.fromCharCode(65 + oi)}</span>
+              <span>{opt}</span>
+            </button>
+          ))}
+        </div>
+        <div class="aa-q-exp" data-out="exp" hidden>{item.exp}</div>
+      </div>
+    ))}
+  </div>
+
+  <footer class="aa-quiz-foot">
+    <div class="aa-quiz-status" data-out="status">点击每题选项即时判分，成绩自动保存至本地浏览器。</div>
+    <button type="button" class="aa-quiz-reset" data-action="reset">重置测验</button>
+  </footer>
+</section>
+
+<style>
+  .aa-quiz {
+    margin: 1.5rem 0;
+    padding: 18px;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.3));
+    border-radius: 8px;
+    background: var(--aa-bg-elevated, var(--sl-color-bg-sidebar));
+  }
+  .aa-quiz-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--aa-border, rgba(128,128,128,0.2));
+  }
+  .aa-quiz-kicker { display: block; font-family: monospace; font-size: 11px; color: var(--aa-text-faint, #8892a6); }
+  .aa-quiz-head h4 { margin: 4px 0 0; font-size: 16px; }
+  .aa-quiz-score {
+    font-family: monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--aa-accent-blue, #3b82f6);
+    color: var(--aa-accent-blue, #3b82f6);
+  }
+  .aa-quiz-list { display: grid; gap: 14px; }
+  .aa-q-card {
+    padding: 14px;
+    border: 1px solid var(--aa-border, rgba(128,128,128,0.22));
+    border-radius: 6px;
+    background: var(--aa-bg, rgba(128,128,128,0.04));
+  }
+  .aa-q-title { font-weight: 600; font-size: 14px; margin-bottom: 10px; line-height: 1.5; }
+  .aa-q-opts { display: grid; gap: 7px; }
+  .aa-q-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    padding: 8px 11px;
+    border-radius: 5px;
+    border: 1px solid var(--aa-border, rgba(128,128,128,0.25));
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .aa-q-opt:hover { border-color: var(--aa-border-strong, rgba(128,128,128,0.5)); }
+  .aa-q-letter {
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 11.5px;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.35));
+    flex-shrink: 0;
+  }
+  .aa-q-opt.correct { border-color: var(--aa-accent-emerald, #10b981); background: rgba(16,185,129,0.12); font-weight: 600; }
+  .aa-q-opt.wrong { border-color: var(--aa-accent-rose, #f43f5e); background: rgba(244,63,94,0.12); }
+  .aa-q-exp {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-left: 3px solid var(--aa-accent-blue, #3b82f6);
+    background: rgba(59,130,246,0.08);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .aa-quiz-foot {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--aa-border, rgba(128,128,128,0.2));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+  }
+  .aa-quiz-reset {
+    padding: 5px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.35));
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+</style>
+
+<script is:inline define:vars={{ uid }}>
+  (() => {
+    const KEY = 'agent_academy_v3_quiz';
+    const root = document.querySelector(`[data-quiz="${uid}"]`);
+    if (!root) return;
+    const cards = Array.from(root.querySelectorAll('.aa-q-card'));
+    const scoreEl = root.querySelector('[data-out="score"]');
+    const statusEl = root.querySelector('[data-out="status"]');
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { state = {}; }
+
+    function render() {
+      let correct = 0;
+      let answered = 0;
+      cards.forEach((card) => {
+        const qi = card.dataset.qi;
+        const ans = Number(card.dataset.ans);
+        const picked = state[qi];
+        const exp = card.querySelector('[data-out="exp"]');
+        card.querySelectorAll('.aa-q-opt').forEach((btn) => {
+          const oi = Number(btn.dataset.oi);
+          btn.classList.remove('correct', 'wrong');
+          if (picked !== undefined) {
+            if (oi === ans) btn.classList.add('correct');
+            else if (oi === picked) btn.classList.add('wrong');
+          }
+        });
+        if (picked !== undefined) {
+          answered++;
+          if (picked === ans) correct++;
+          exp.hidden = false;
+        } else {
+          exp.hidden = true;
+        }
+      });
+      scoreEl.textContent = answered === 0 ? `未作答 · 0 / ${cards.length}` : `得分：${correct} / ${cards.length}`;
+      if (answered === cards.length) {
+        statusEl.textContent = correct >= 7
+          ? `🎉 恭喜通关（${correct}/${cards.length}）！你已掌握生产级 AI Agent 核心工程心智。`
+          : `已完成全部题目（${correct}/${cards.length}），建议复盘错题对应章节后再挑战一次。`;
+      } else {
+        statusEl.textContent = `已作答 ${answered} / ${cards.length} 题，成绩已自动保存在本地。`;
+      }
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    cards.forEach((card) => {
+      const qi = card.dataset.qi;
+      card.querySelectorAll('.aa-q-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state[qi] = Number(btn.dataset.oi);
+          render();
+        });
+      });
+    });
+
+    root.querySelector('[data-action="reset"]').addEventListener('click', () => {
+      state = {};
+      render();
+    });
+
+    render();
+  })();
+</script>

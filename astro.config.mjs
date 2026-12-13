@@ -25,6 +25,9 @@ export default defineConfig({
         github: 'https://github.com/fantoagi/agent-academy',
       },
       customCss: ['./src/styles/theme-4a.css'],
+      components: {
+        PageTitle: './src/components/overrides/LessonPageTitle.astro',
+      },
       sidebar: [
         {
           label: '学习路线',
@@ -41,7 +44,7 @@ export default defineConfig({
           autogenerate: { directory: 'engineering' },
         },
         {
-          label: '4A 交互实验室',
+          label: '4A 交互实验室与通关测验',
           autogenerate: { directory: 'labs' },
         },
         {

@@ -1,6 +1,6 @@
 {
   "name": "agent-academy",
-  "version": "3.0.0",
+  "version": "3.2.0",
   "type": "module",
   "description": "Agent 学院 · 一站式 AI Agent 学习平台（产品落地篇 × 工程深潜篇 × 交互实验室 × 实战项目）",
   "scripts": {

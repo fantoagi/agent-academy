@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+import ArchDiagram from '../../../components/labs/ArchDiagram.astro';
+
 > **工程深潜篇 · 模块一：底层机制与工程可靠性** ｜ 预计精读：10 分钟 ｜ 配套视频时长：9.8 min ｜ 对应实战：[P01 · 100 行原生 Loop](/agent-academy/projects/01-minimal-agent-loop/)
 
 ## 核心论点
@@ -16,6 +18,8 @@ sidebar:
 :::
 
 ---
+
+<ArchDiagram type="spectrum" />
 
 ## 1. 架构谱系：从固定流水线到开放循环的 5 级阶梯
 
@@ -31,7 +35,7 @@ sidebar:
 
 ## 2. 错误复利定律：为什么“多拆一步”代价极高
 
-假设每一步模型决策与工具执行的联合成功率为 $p$，任务需要连续串行 $s$ 步且每步依赖前一步结果，则端到端成功率为：
+假设每一步模型决策与工具执行的联合成功率为 `p`，任务需要连续串行 `s` 步且每步依赖前一步结果，则端到端成功率为：
 
 ```text
 P_total = p ^ s

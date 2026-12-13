@@ -1,0 +1,28 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import LessonProgressBar from '../labs/LessonProgressBar.astro';
+
+const slug = Astro.props.slug || '';
+const isProduct = slug.startsWith('product/');
+const isEngineering = slug.startsWith('engineering/');
+
+let lessonId = '';
+if (isProduct) {
+  const m = slug.match(/(\d+)-l(\d+)/i);
+  lessonId = m ? `l${m[2].padStart(2, '0')}` : slug.replace('product/', '');
+} else if (isEngineering) {
+  const m = slug.match(/(\d+)-ep(\d+)/i);
+  lessonId = m ? `ep${m[2].padStart(2, '0')}` : slug.replace('engineering/', '');
+}
+---
+
+<Default {...Astro.props} />
+
+{(isProduct || isEngineering) && (
+  <div style="margin-top: 0.9rem;">
+    <LessonProgressBar
+      lessonId={lessonId}
+      track={isProduct ? 'product' : 'engineering'}
+    />
+  </div>
+)}

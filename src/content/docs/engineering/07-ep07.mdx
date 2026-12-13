@@ -5,17 +5,21 @@ sidebar:
   order: 7
 ---
 
+import ArchDiagram from '../../../components/labs/ArchDiagram.astro';
+
 > **工程深潜篇 · 模块二：脚手架、工具与协议栈** ｜ 预计精读：12 分钟 ｜ 配套视频时长：10.3 min ｜ 对应实战：[P02 · MCP + Checkpoint 实战](/agent-academy/projects/02-mcp-checkpoint-agent/)
 
 ## 核心论点
 
-在开放协议出现之前，如果你有 $M$ 个 Agent 应用和 $N$ 个内部系统（CRM、数据库、工单、文档库），就必须写 $M \times N$ 套胶水适配器。现在，Agent 工程栈正在收敛为**职责正交的三层开放标准**：**MCP** 负责“Agent 连工具与数据源”，**Skills** 负责“按需加载的专业工作流与方法论”，**A2A** 负责“跨团队、跨厂商 Agent 之间的异步协作”。
+在开放协议出现之前，如果你有 `M` 个 Agent 应用和 `N` 个内部系统（CRM、数据库、工单、文档库），就必须写 `M \times N` 套胶水适配器。现在，Agent 工程栈正在收敛为**职责正交的三层开放标准**：**MCP** 负责“Agent 连工具与数据源”，**Skills** 负责“按需加载的专业工作流与方法论”，**A2A** 负责“跨团队、跨厂商 Agent 之间的异步协作”。
 
 :::caution[工程避坑]
 把 MCP 当成多 Agent 对话总线，或把 30 个完整的技能文档与 100 个工具 Schema 一股脑全量塞进 System Prompt，都会导致架构职责错配、上下文爆炸以及工具选择准确率断崖式下跌。
 :::
 
 ---
+
+<ArchDiagram type="protocol" />
 
 ## 1. 一张表分清 MCP × Skills × A2A 的工程边界
 

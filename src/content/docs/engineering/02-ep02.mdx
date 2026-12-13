@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+import ArchDiagram from '../../../components/labs/ArchDiagram.astro';
+
 > **工程深潜篇 · 模块一：底层机制与工程可靠性** ｜ 预计精读：12 分钟 ｜ 配套视频时长：10.4 min ｜ 对应实战：[P01 · 100 行原生 Loop](/agent-academy/projects/01-minimal-agent-loop/)
 
 ## 核心论点
@@ -17,6 +19,8 @@ LLM API 本身是**完全无状态（Stateless）**的纯函数：每次调用�
 
 ---
 
+<ArchDiagram type="loop" />
+
 ## 1. 一次完整 Agent 循环的报文演化
 
 理解 Agent 运行时的最快方式，是盯住每一轮发给 LLM 的 `messages[]` 数组究竟长什么样：
@@ -28,7 +32,7 @@ LLM API 本身是**完全无状态（Stateless）**的纯函数：每次调用�
 | **Turn 1.5** | `tool`（`tool_call_id: "call_1"`, `content: '{"amount": 299}'`） | 你的本地工具 | **必须**与 `call_1` 一一对应，否则接口直接报 `400` |
 | **Turn 2** | `assistant`（纯文本最终答复，无 `tool_calls`） | LLM 返回 | `finish_reason == "stop"` → **跳出循环，交付结果** |
 
-这里有一个极易被忽略的工程细节：**每一轮请求都是把从 Turn 0 到当前轮的完整 `messages[]` 全量重传**。这也是为什么轮数越多，输入 Token 呈等差级数累加（$1+2+\dots+N = O(N^2)$），从而引出 [EP08 的前缀缓存经济学](/agent-academy/engineering/08-ep08/)。
+这里有一个极易被忽略的工程细节：**每一轮请求都是把从 Turn 0 到当前轮的完整 `messages[]` 全量重传**。这也是为什么轮数越多，输入 Token 呈等差级数累加（`1+2+\dots+N = O(N^2)`），从而引出 [EP08 的前缀缓存经济学](/agent-academy/engineering/08-ep08/)。
 
 ---
 
@@ -36,7 +40,7 @@ LLM API 本身是**完全无状态（Stateless）**的纯函数：每次调用�
 
 早期手写 Agent 最大的噩梦是模型偶尔在 JSON 外面多包一层 Markdown 代码块，或者漏写一个右大括号导致 `json.loads()` 崩溃。现代生产系统不再靠“在 Prompt 里求模型只输出 JSON”，而是启用 **Structured Outputs（约束解码）**：
 
-- **底层原理**：推理引擎在每个 Token 采样前，将你声明的 JSON Schema 编译成有限状态机（FSM）或上下文无关文法（CFG），对所有违反语法结构的候选 Token 施加 $-\infty$ 的 Logit Mask，从数学上保证模型**不可能**采样出非法 JSON。
+- **底层原理**：推理引擎在每个 Token 采样前，将你声明的 JSON Schema 编译成有限状态机（FSM）或上下文无关文法（CFG），对所有违反语法结构的候选 Token 施加 `-\infty` 的 Logit Mask，从数学上保证模型**不可能**采样出非法 JSON。
 - **工程边界**：约束解码保证的是**语法 100% 合规**，不保证**语义 100% 正确**（例如它能保证 `amount` 是数字，但不能阻止模型把 `299` 幻觉成 `2990`）。语义防线仍需靠工具层的业务校验与白名单兜底。
 
 ---

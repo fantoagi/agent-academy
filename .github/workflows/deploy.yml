@@ -1,4 +1,4 @@
-name: Deploy Agent Academy v3.0 to GitHub Pages
+name: Deploy Agent Academy to GitHub Pages
 
 on:
   push:

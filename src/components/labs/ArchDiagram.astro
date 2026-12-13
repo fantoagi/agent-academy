@@ -1,0 +1,208 @@
+---
+interface Props {
+  type: 'spectrum' | 'loop' | 'protocol' | 'multiagent';
+}
+const { type } = Astro.props;
+---
+
+<figure class="aa-arch-fig">
+  {type === 'spectrum' && (
+    <svg viewBox="0 0 820 220" role="img" aria-label="AI Agent 架构谱系与错误复利曲线" class="aa-arch-svg">
+      <defs>
+        <marker id="arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.6" />
+        </marker>
+      </defs>
+      <text x="20" y="24" class="svg-kicker">ARCHITECTURE SPECTRUM // 确定性 vs 自主性权衡（EP01）</text>
+      <!-- 4 stages -->
+      <rect x="20" y="48" width="170" height="96" rx="6" class="svg-box" />
+      <text x="34" y="72" class="svg-tag">L0 · DETERMINISTIC</text>
+      <text x="34" y="96" class="svg-title">Prompt / Workflow</text>
+      <text x="34" y="116" class="svg-sub">固定 DAG · 1–2 步</text>
+      <text x="34" y="132" class="svg-ok">端到端可靠度：95%+</text>
+
+      <line x1="190" y1="96" x2="222" y2="96" class="svg-line" marker-end="url(#arr-s)" />
+
+      <rect x="228" y="48" width="175" height="96" rx="6" class="svg-box svg-box-accent" />
+      <text x="242" y="72" class="svg-tag-blue">L1 · ROUTER + TOOLS</text>
+      <text x="242" y="96" class="svg-title">受控工作流 Agent</text>
+      <text x="242" y="116" class="svg-sub">路由 + 结构化工具调用</text>
+      <text x="242" y="132" class="svg-ok">生产首选 Sweet Spot</text>
+
+      <line x1="403" y1="96" x2="435" y2="96" class="svg-line" marker-end="url(#arr-s)" />
+
+      <rect x="441" y="48" width="175" height="96" rx="6" class="svg-box" />
+      <text x="455" y="72" class="svg-tag">L2 · AUTONOMOUS</text>
+      <text x="455" y="96" class="svg-title">ReAct / CodeAct 循环</text>
+      <text x="455" y="116" class="svg-sub">动态规划 · 5–15 步</text>
+      <text x="455" y="132" class="svg-warn">0.9^10 = 34.9%（需护栏）</text>
+
+      <line x1="616" y1="96" x2="648" y2="96" class="svg-line" marker-end="url(#arr-s)" />
+
+      <rect x="654" y="48" width="146" height="96" rx="6" class="svg-box" />
+      <text x="668" y="72" class="svg-tag">L3 · SWARM</text>
+      <text x="668" y="96" class="svg-title">Multi-Agent</text>
+      <text x="668" y="116" class="svg-sub">隔离上下文并行协作</text>
+      <text x="668" y="132" class="svg-warn">高延迟 / 高调试成本</text>
+
+      <!-- Bottom axis -->
+      <line x1="20" y1="176" x2="800" y2="176" class="svg-line" marker-end="url(#arr-s)" />
+      <text x="20" y="198" class="svg-sub">低成本 · 高可控 · 易测试</text>
+      <text x="625" y="198" class="svg-sub">高自主性 · 强错误复利风险</text>
+    </svg>
+  )}
+
+  {type === 'loop' && (
+    <svg viewBox="0 0 820 240" role="img" aria-label="100 行无状态 Agent Runtime Loop 数据流" class="aa-arch-svg">
+      <defs>
+        <marker id="arr-l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.65" />
+        </marker>
+      </defs>
+      <text x="20" y="24" class="svg-kicker">STATELESS AGENT RUNTIME LOOP // 无状态循环与确定性护栏（EP02）</text>
+
+      <rect x="20" y="54" width="165" height="84" rx="6" class="svg-box" />
+      <text x="34" y="78" class="svg-tag">01 // CONTEXT</text>
+      <text x="34" y="100" class="svg-title">静态前缀 + 历史</text>
+      <text x="34" y="120" class="svg-sub">Prefix KV Cache 锁定</text>
+
+      <line x1="185" y1="96" x2="220" y2="96" class="svg-line" marker-end="url(#arr-l)" />
+
+      <rect x="226" y="54" width="165" height="84" rx="6" class="svg-box svg-box-accent" />
+      <text x="240" y="78" class="svg-tag-blue">02 // REASON</text>
+      <text x="240" y="100" class="svg-title">LLM 约束解码</text>
+      <text x="240" y="120" class="svg-sub">JSON Schema 零语法错</text>
+
+      <line x1="391" y1="96" x2="426" y2="96" class="svg-line" marker-end="url(#arr-l)" />
+
+      <rect x="432" y="54" width="175" height="84" rx="6" class="svg-box" />
+      <text x="446" y="78" class="svg-tag">03 // ACT + GUARD</text>
+      <text x="446" y="100" class="svg-title">工具执行 / 审批门禁</text>
+      <text x="446" y="120" class="svg-sub">幂等键 + 写操作拦截</text>
+
+      <line x1="607" y1="96" x2="642" y2="96" class="svg-line" marker-end="url(#arr-l)" />
+
+      <rect x="648" y="54" width="152" height="84" rx="6" class="svg-box" />
+      <text x="662" y="78" class="svg-tag">04 // OBSERVE</text>
+      <text x="662" y="100" class="svg-title">异常回灌 + 落盘</text>
+      <text x="662" y="120" class="svg-sub">SQLite Checkpoint</text>
+
+      <!-- Feedback loop -->
+      <path d="M 724 138 L 724 188 L 102 188 L 102 144" fill="none" class="svg-line-accent" marker-end="url(#arr-l)" />
+      <rect x="295" y="174" width="240" height="28" rx="4" class="svg-pill" />
+      <text x="315" y="192" class="svg-sub">while step &lt; max_steps &amp;&amp; budget_ok</text>
+      <text x="20" y="226" class="svg-ok">✓ 退出条件：模型输出最终答案 / 触发 max_steps 熔断 / 人工审批挂起</text>
+    </svg>
+  )}
+
+  {type === 'protocol' && (
+    <svg viewBox="0 0 820 245" role="img" aria-label="AAIF 协议栈：MCP × Skills × A2A 分层架构" class="aa-arch-svg">
+      <text x="20" y="24" class="svg-kicker">AAIF PROTOCOL STACK // 2026 生产级智能体三层协议分工（EP07）</text>
+
+      <!-- Top Layer: Agent Core -->
+      <rect x="20" y="42" width="780" height="46" rx="6" class="svg-box svg-box-accent" />
+      <text x="38" y="70" class="svg-title">Agent Runtime Core（规划循环 · 上下文治理 · OTel 追踪 · OWASP 护栏）</text>
+
+      <!-- Middle 3 Pillars -->
+      <rect x="20" y="106" width="248" height="114" rx="6" class="svg-box" />
+      <text x="36" y="130" class="svg-tag-blue">VERTICAL // 工具与数据</text>
+      <text x="36" y="154" class="svg-title">MCP（Model Context Protocol）</text>
+      <text x="36" y="176" class="svg-sub">• 统一 USB-C 工具/数据源接口</text>
+      <text x="36" y="194" class="svg-sub">• JSON-RPC 2.0（Stdio / HTTP）</text>
+      <text x="36" y="210" class="svg-sub">• 解决 N×M 工具适配爆炸</text>
+
+      <rect x="286" y="106" width="248" height="114" rx="6" class="svg-box" />
+      <text x="302" y="130" class="svg-ok">PROCEDURAL // 领域 SOP</text>
+      <text x="302" y="154" class="svg-title">Agent Skills（SKILL.md）</text>
+      <text x="302" y="176" class="svg-sub">• 按需加载的可复用工作流包</text>
+      <text x="302" y="194" class="svg-sub">• 指令 + 脚本 + 校验清单</text>
+      <text x="302" y="210" class="svg-sub">• 降低 System Prompt 膨胀</text>
+
+      <rect x="552" y="106" width="248" height="114" rx="6" class="svg-box" />
+      <text x="568" y="130" class="svg-warn">HORIZONTAL // 跨主体协作</text>
+      <text x="568" y="154" class="svg-title">A2A（Agent-to-Agent）</text>
+      <text x="568" y="176" class="svg-sub">• Agent Card 能力发现</text>
+      <text x="568" y="194" class="svg-sub">• 跨团队/跨组织异步长任务</text>
+      <text x="568" y="210" class="svg-sub">• 不暴露内部 Prompt 与私有库</text>
+    </svg>
+  )}
+
+  {type === 'multiagent' && (
+    <svg viewBox="0 0 820 245" role="img" aria-label="多智能体 Spawn-vs-Stay 架构拓扑对比" class="aa-arch-svg">
+      <defs>
+        <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.65" />
+        </marker>
+      </defs>
+      <text x="20" y="24" class="svg-kicker">SPAWN VS. STAY // 上下文隔离与多智能体拓扑选型（EP11）</text>
+
+      <!-- Left: Orchestrator + Subagents -->
+      <rect x="20" y="46" width="380" height="178" rx="6" class="svg-box svg-box-accent" />
+      <text x="36" y="70" class="svg-ok">推荐：Orchestrator + 隔离 Subagent（Context Isolation）</text>
+      <rect x="135" y="84" width="150" height="36" rx="5" class="svg-pill" />
+      <text x="154" y="107" class="svg-title">主控 Orchestrator</text>
+      <line x1="175" y1="120" x2="100" y2="152" class="svg-line" marker-end="url(#arr-m)" />
+      <line x1="245" y1="120" x2="320" y2="152" class="svg-line" marker-end="url(#arr-m)" />
+      <rect x="38" y="156" width="140" height="48" rx="5" class="svg-box" />
+      <text x="50" y="177" class="svg-tag-blue">Subagent A</text>
+      <text x="50" y="194" class="svg-sub">独立检索 · 只回摘要</text>
+      <rect x="242" y="156" width="140" height="48" rx="5" class="svg-box" />
+      <text x="254" y="177" class="svg-tag-blue">Subagent B</text>
+      <text x="254" y="194" class="svg-sub">隔离试错 · 零污染</text>
+
+      <!-- Right: Anti-pattern Ping-Pong Swarm -->
+      <rect x="420" y="46" width="380" height="178" rx="6" class="svg-box" />
+      <text x="436" y="70" class="svg-warn">慎用：无上限对等群聊（易触发乒乓死循环）</text>
+      <rect x="444" y="102" width="118" height="46" rx="5" class="svg-box" />
+      <text x="466" y="129" class="svg-title">Writer Agent</text>
+      <rect x="656" y="102" width="122" height="46" rx="5" class="svg-box" />
+      <text x="668" y="129" class="svg-title">Reviewer Agent</text>
+      <line x1="562" y1="118" x2="650" y2="118" class="svg-line-warn" marker-end="url(#arr-m)" />
+      <line x1="656" y1="134" x2="568" y2="134" class="svg-line-warn" marker-end="url(#arr-m)" />
+      <text x="444" y="178" class="svg-sub">• 缺乏全局 max_turns 与状态机仲裁</text>
+      <text x="444" y="198" class="svg-sub">• 重复传递全量上下文，Token 账单指数级膨胀</text>
+    </svg>
+  )}
+</figure>
+
+<style>
+  .aa-arch-fig {
+    margin: 1.5rem 0;
+    padding: 14px;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.28));
+    border-radius: 8px;
+    background: var(--aa-bg-elevated, var(--sl-color-bg-sidebar));
+    overflow-x: auto;
+  }
+  .aa-arch-svg {
+    width: 100%;
+    height: auto;
+    min-width: 620px;
+    display: block;
+    color: var(--aa-text, currentColor);
+  }
+  .svg-box {
+    fill: var(--aa-bg, rgba(128,128,128,0.06));
+    stroke: var(--aa-border-strong, rgba(128,128,128,0.35));
+    stroke-width: 1.2;
+  }
+  .svg-box-accent {
+    stroke: var(--aa-accent-blue, #3b82f6);
+    stroke-width: 1.6;
+  }
+  .svg-pill {
+    fill: var(--aa-bg-subtle, rgba(128,128,128,0.12));
+    stroke: var(--aa-border-strong, rgba(128,128,128,0.35));
+    stroke-width: 1;
+  }
+  .svg-line { stroke: currentColor; stroke-opacity: 0.45; stroke-width: 1.4; }
+  .svg-line-accent { stroke: var(--aa-accent-blue, #3b82f6); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  .svg-line-warn { stroke: var(--aa-accent-amber, #f59e0b); stroke-width: 1.6; }
+  .svg-kicker { font-family: monospace; font-size: 11px; fill: var(--aa-text-faint, #8892a6); letter-spacing: 0.05em; }
+  .svg-tag { font-family: monospace; font-size: 10.5px; fill: var(--aa-text-muted, #9aa3b2); }
+  .svg-tag-blue { font-family: monospace; font-size: 10.5px; font-weight: 700; fill: var(--aa-accent-blue, #3b82f6); }
+  .svg-title { font-size: 13.5px; font-weight: 700; fill: currentColor; }
+  .svg-sub { font-size: 11.5px; fill: var(--aa-text-muted, #9aa3b2); }
+  .svg-ok { font-size: 11.5px; font-weight: 600; fill: var(--aa-accent-emerald, #10b981); }
+  .svg-warn { font-size: 11.5px; font-weight: 600; fill: var(--aa-accent-amber, #f59e0b); }
+</style>
