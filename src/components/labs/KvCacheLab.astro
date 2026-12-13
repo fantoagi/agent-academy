@@ -1,0 +1,134 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const uid = `kv_${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class="aa-lab-card" data-lab={uid}>
+  <div class="aa-lab-head">
+    <div>
+      <span class="aa-lab-kicker">INTERACTIVE LAB // KV CACHE ECONOMICS</span>
+      <h4>KV Cache 前缀缓存成本模拟器</h4>
+    </div>
+    <span class="aa-lab-badge">4A 原生组件</span>
+  </div>
+
+  <div class="aa-lab-grid">
+    <label class="aa-field">
+      <div class="aa-field-row"><span>静态前缀 Token（System + Tools）</span><strong data-out="prefix">4000</strong></div>
+      <input type="range" min="1000" max="16000" step="500" value="4000" data-in="prefix" />
+    </label>
+    <label class="aa-field">
+      <div class="aa-field-row"><span>单任务平均 ReAct 轮次</span><strong data-out="turns">8</strong></div>
+      <input type="range" min="2" max="20" step="1" value="8" data-in="turns" />
+    </label>
+    <label class="aa-field">
+      <div class="aa-field-row"><span>日活任务量（次/天）</span><strong data-out="dau">3000</strong></div>
+      <input type="range" min="500" max="20000" step="500" value="3000" data-in="dau" />
+    </label>
+    <label class="aa-field">
+      <div class="aa-field-row"><span>缓存命中折扣（10% = 省 90%）</span><strong data-out="disc">15%</strong></div>
+      <input type="range" min="10" max="50" step="5" value="15" data-in="disc" />
+    </label>
+  </div>
+
+  <div class="aa-lab-results">
+    <div class="aa-res-row">
+      <div class="aa-res-head">
+        <span>× 反例（头部放动态时间，缓存击穿）</span>
+        <strong data-out="badCost" style="color: var(--aa-accent-rose);">$0 / 月</strong>
+      </div>
+      <div class="aa-bar-bg"><div class="aa-bar-fill" style="width: 100%; background: var(--aa-accent-rose);"></div></div>
+    </div>
+    <div class="aa-res-row">
+      <div class="aa-res-head">
+        <span>✓ 正例（静态前缀锁死，Append-only）</span>
+        <strong data-out="goodCost" style="color: var(--aa-accent-emerald);">$0 / 月</strong>
+      </div>
+      <div class="aa-bar-bg"><div class="aa-bar-fill" data-bar="good" style="width: 25%; background: var(--aa-accent-emerald);"></div></div>
+    </div>
+    <div class="aa-lab-summary" data-out="summary"></div>
+  </div>
+</div>
+
+<style>
+  .aa-lab-card {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.28));
+    border-radius: 6px;
+    background: var(--aa-bg-elevated, var(--sl-color-bg-sidebar));
+  }
+  .aa-lab-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 1rem; }
+  .aa-lab-kicker { font-family: var(--aa-font-mono, monospace); font-size: 11px; color: var(--aa-text-faint, #888); letter-spacing: 0.05em; }
+  .aa-lab-head h4 { margin: 2px 0 0 !important; font-size: 16px; }
+  .aa-lab-badge { font-family: monospace; font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.3)); color: var(--aa-accent-emerald, #10b981); }
+  .aa-lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 1rem; }
+  .aa-field { display: grid; gap: 6px; font-size: 12.5px; }
+  .aa-field-row { display: flex; justify-content: space-between; font-family: monospace; }
+  .aa-field input[type='range'] { width: 100%; accent-color: var(--aa-accent-blue, #3b82f6); }
+  .aa-lab-results { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--aa-border, rgba(128,128,128,0.2)); border-radius: 5px; background: var(--aa-bg, var(--sl-color-bg)); }
+  .aa-res-head { display: flex; justify-content: space-between; font-size: 12.5px; font-family: monospace; margin-bottom: 4px; }
+  .aa-bar-bg { height: 7px; border-radius: 99px; background: var(--aa-bg-subtle, rgba(128,128,128,0.18)); overflow: hidden; }
+  .aa-bar-fill { height: 100%; border-radius: 99px; transition: width 0.2s ease; }
+  .aa-lab-summary { font-size: 12.5px; color: var(--aa-text-muted, #9aa3b2); padding-top: 4px; border-top: 1px dashed var(--aa-border, rgba(128,128,128,0.2)); }
+</style>
+
+<script is:inline define:vars={{ uid }}>
+  (() => {
+    const root = document.querySelector(`[data-lab="${uid}"]`);
+    if (!root) return;
+    const inputs = {
+      prefix: root.querySelector('[data-in="prefix"]'),
+      turns: root.querySelector('[data-in="turns"]'),
+      dau: root.querySelector('[data-in="dau"]'),
+      disc: root.querySelector('[data-in="disc"]'),
+    };
+    const outs = {
+      prefix: root.querySelector('[data-out="prefix"]'),
+      turns: root.querySelector('[data-out="turns"]'),
+      dau: root.querySelector('[data-out="dau"]'),
+      disc: root.querySelector('[data-out="disc"]'),
+      badCost: root.querySelector('[data-out="badCost"]'),
+      goodCost: root.querySelector('[data-out="goodCost"]'),
+      summary: root.querySelector('[data-out="summary"]'),
+      goodBar: root.querySelector('[data-bar="good"]'),
+    };
+    const PRICE_PER_1M = 2.5; // 基准输入单价 $2.5 / 1M tokens
+    const DELTA_PER_TURN = 450; // 每轮新增对话/工具返回 Token
+    function calc() {
+      const P = Number(inputs.prefix.value);
+      const T = Number(inputs.turns.value);
+      const D = Number(inputs.dau.value);
+      const disc = Number(inputs.disc.value) / 100;
+      outs.prefix.textContent = P.toLocaleString();
+      outs.turns.textContent = T;
+      outs.dau.textContent = D.toLocaleString();
+      outs.disc.textContent = `${Math.round(disc * 100)}%`;
+
+      // 无缓存：每轮全额支付 P + (t-1)*DELTA
+      let uncachedTokensPerTask = 0;
+      let cachedBillablePerTask = 0;
+      for (let t = 0; t < T; t++) {
+        const hist = t * DELTA_PER_TURN;
+        uncachedTokensPerTask += P + hist + DELTA_PER_TURN;
+        if (t === 0) {
+          cachedBillablePerTask += P + DELTA_PER_TURN;
+        } else {
+          // 历史前缀享受折扣，仅新追加的 DELTA_PER_TURN 按原价计费
+          cachedBillablePerTask += (P + hist) * disc + DELTA_PER_TURN;
+        }
+      }
+      const badMonthly = (uncachedTokensPerTask * D * 30 / 1_000_000) * PRICE_PER_1M;
+      const goodMonthly = (cachedBillablePerTask * D * 30 / 1_000_000) * PRICE_PER_1M;
+      const savePct = Math.max(0, (1 - goodMonthly / badMonthly) * 100);
+      outs.badCost.textContent = `$${badMonthly.toFixed(0)} / 月`;
+      outs.goodCost.textContent = `$${goodMonthly.toFixed(0)} / 月`;
+      outs.goodBar.style.width = `${Math.max(8, (goodMonthly / badMonthly) * 100).toFixed(1)}%`;
+      outs.summary.innerHTML = `按基准输入单价 $2.5/1M 估算：锁死静态前缀每月可直省 <strong>$${(badMonthly - goodMonthly).toFixed(0)}</strong>（降本 <strong>${savePct.toFixed(1)}%</strong>）。`;
+    }
+    Object.values(inputs).forEach((el) => el.addEventListener('input', calc));
+    calc();
+  })();
+</script>

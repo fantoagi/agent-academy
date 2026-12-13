@@ -1,0 +1,92 @@
+---
+interface Props {
+  lessonId: string;
+  track: 'product' | 'engineering';
+  videoTitle?: string;
+}
+const { lessonId, track, videoTitle } = Astro.props;
+const uid = `prog_${lessonId}`;
+---
+<div class="aa-progress-bar" data-prog={uid} data-lesson-id={lessonId} data-track={track}>
+  <div class="aa-prog-left">
+    <span class="aa-prog-tag">{track === 'product' ? '产品落地篇' : '工程深潜篇'} · {lessonId.toUpperCase()}</span>
+    <span class="aa-prog-meta" data-out="meta">本地学习进度同步至首页</span>
+  </div>
+  <div class="aa-prog-actions">
+    {videoTitle && (
+      <a href="https://github.com/fantoagi/agent-academy" target="_blank" rel="noreferrer" class="aa-prog-btn">
+        ▶ 配套视频：{videoTitle}
+      </a>
+    )}
+    <button type="button" class="aa-prog-btn aa-prog-toggle" data-action="toggle">○ 标记本讲已完成</button>
+  </div>
+</div>
+
+<style>
+  .aa-progress-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    margin: 0 0 1.25rem 0;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.28));
+    border-radius: 6px;
+    background: var(--aa-bg-elevated, var(--sl-color-bg-sidebar));
+    font-size: 12.5px;
+  }
+  .aa-prog-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .aa-prog-tag { font-family: monospace; font-weight: 700; }
+  .aa-prog-meta { color: var(--aa-text-muted, #9aa3b2); font-size: 12px; }
+  .aa-prog-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .aa-prog-btn {
+    padding: 5px 11px;
+    border-radius: 5px;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.3));
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .aa-prog-toggle.done {
+    background: var(--aa-accent-emerald, #10b981);
+    border-color: var(--aa-accent-emerald, #10b981);
+    color: #0b0d12;
+    font-weight: 600;
+  }
+</style>
+
+<script is:inline define:vars={{ uid, lessonId, track }}>
+  (() => {
+    const KEY = 'agent_academy_v3_progress';
+    const root = document.querySelector(`[data-prog="${uid}"]`);
+    if (!root) return;
+    const btn = root.querySelector('[data-action="toggle"]');
+    const meta = root.querySelector('[data-out="meta"]');
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '{"product":[],"engineering":[]}'); }
+      catch { return { product: [], engineering: [] }; }
+    }
+    function render() {
+      const data = load();
+      const list = data[track] || [];
+      const done = list.includes(lessonId);
+      btn.classList.toggle('done', done);
+      btn.textContent = done ? '✓ 已完成本讲' : '○ 标记本讲已完成';
+      const total = (data.product?.length || 0) + (data.engineering?.length || 0);
+      meta.textContent = `全局进度：${total} / 27 讲`;
+    }
+    btn.addEventListener('click', () => {
+      const data = load();
+      data[track] = data[track] || [];
+      const idx = data[track].indexOf(lessonId);
+      if (idx >= 0) data[track].splice(idx, 1);
+      else data[track].push(lessonId);
+      localStorage.setItem(KEY, JSON.stringify(data));
+      render();
+    });
+    render();
+  })();
+</script>

@@ -665,6 +665,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <a href={`${base}/engineering/01-ep01/`}>工程深潜篇</a>
           <a href={`${base}/labs/kv-cache-and-passk/`}>交互实验室</a>
           <a href={`${base}/projects/01-minimal-agent-loop/`}>实战项目</a>
+          <a href={`${base}/postmortems/01-production-postmortems/`}>故障解剖室</a>
         </nav>
 
         <div class="nav-actions">
@@ -688,7 +689,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <div>
             <div class="eyebrow">
               <span class="status-dot"></span>
-              <span>v3.0 平台架构 · 27 讲完整体系 × 4 大工程实验室 × 4 套可运行项目</span>
+              <span>v3.1 平台架构 · 27 讲双轨体系 × 原生 4A 实验室 × Colab 实战 × 生产故障解剖室</span>
             </div>
             <h1>从 Agent 到 AGI：<br />一站式学习与工程实战平台</h1>
             <p class="hero-desc">
@@ -786,9 +787,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 <a href={`${base}/product/01-l1/`} class="track-box">
                   <div class="track-row">
                     <span>产品落地篇 · 产品与应用架构（5 阶段 · 13 讲）</span>
-                    <span class="badge">L1</span>
+                    <span id="prodProgBadge" class="badge">0 / 13 讲</span>
                   </div>
-                  <div class="progress-bar"><div class="progress-fill" style="width: 38%;"></div></div>
+                  <div class="progress-bar"><div id="prodProgBar" class="progress-fill" style="width: 0%;"></div></div>
                   <div class="track-tags">
                     <span>System Prompt</span><span>· ReAct</span><span>· Agentic UX</span><span>· ROI 与 PRD</span>
                   </div>
@@ -797,9 +798,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 <a href={`${base}/engineering/01-ep01/`} class="track-box">
                   <div class="track-row">
                     <span>工程深潜篇 · 底层机制与生产系统（4 模块 · 14 讲）</span>
-                    <span class="badge badge-green">L2–L3</span>
+                    <span id="engProgBadge" class="badge badge-green">0 / 14 讲</span>
                   </div>
-                  <div class="progress-bar"><div class="progress-fill" style="width: 22%; background: var(--aa-accent-emerald);"></div></div>
+                  <div class="progress-bar"><div id="engProgBar" class="progress-fill" style="width: 0%; background: var(--aa-accent-emerald);"></div></div>
                   <div class="track-tags">
                     <span>100 行 Loop</span><span>· ACI & CodeAct</span><span>· KV Cache</span><span>· OWASP 2026</span>
                   </div>
@@ -1002,6 +1003,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <div class="footer-links">
           <a href={`${base}/paths/choose-your-path/`}>学习路线</a>
           <a href={`${base}/labs/kv-cache-and-passk/`}>工程实验室</a>
+          <a href={`${base}/postmortems/01-production-postmortems/`}>生产故障解剖室</a>
           <a href="https://github.com/fantoagi/agent-academy" target="_blank" rel="noreferrer">GitHub 仓库</a>
           <a href="https://github.com/fantoagi/ai-learning-hub" target="_blank" rel="noreferrer">AI Learning Hub</a>
         </div>
@@ -1121,6 +1123,27 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       pSlider.addEventListener('input', updatePassK);
       kSlider.addEventListener('input', updatePassK);
       updatePassK();
+
+      // 5. 同步 27 讲本地学习进度（与课程内 LessonProgressBar 共享 localStorage）
+      (() => {
+        try {
+          const data = JSON.parse(localStorage.getItem('agent_academy_v3_progress') || '{"product":[],"engineering":[]}');
+          const pDone = Array.isArray(data.product) ? data.product.length : 0;
+          const eDone = Array.isArray(data.engineering) ? data.engineering.length : 0;
+          const prodBadge = document.getElementById('prodProgBadge');
+          const prodBar = document.getElementById('prodProgBar');
+          const engBadge = document.getElementById('engProgBadge');
+          const engBar = document.getElementById('engProgBar');
+          if (prodBadge && prodBar) {
+            prodBadge.textContent = `${pDone} / 13 讲`;
+            prodBar.style.width = `${Math.round((pDone / 13) * 100)}%`;
+          }
+          if (engBadge && engBar) {
+            engBadge.textContent = `${eDone} / 14 讲`;
+            engBar.style.width = `${Math.round((eDone / 14) * 100)}%`;
+          }
+        } catch {}
+      })();
     </script>
   </body>
 </html>

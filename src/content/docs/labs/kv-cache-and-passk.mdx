@@ -1,24 +1,30 @@
 ---
-title: 交互实验室与实用工具箱
-description: 集中提供 ReAct 模拟器、KV Cache 经济学、pass^k 可靠度、OWASP 2026 防线、ROI 计算器与 PRD 生成器。
+title: 4A 原生交互实验室与工具箱
+description: 在当前页面直接操作 KV Cache 成本模拟器、pass@k vs pass^k 剪刀差实验室与 OWASP 2026 四道防线攻防沙盒，完美适配黑曜石深色与瑞士纸感浅色。
 sidebar:
   order: 1
 ---
+import KvCacheLab from '../../../components/labs/KvCacheLab.astro';
+import PassKLab from '../../../components/labs/PassKLab.astro';
+import OwaspGuardrailLab from '../../../components/labs/OwaspGuardrailLab.astro';
 
-Agent 学院内置 **8 大交互式实验室与工具箱**，覆盖产品测算与底层工程调优：
+本页所有实验室均已重构为 **4A 双态原生交互组件**，与全站深/浅主题实时同步，无需跳转外部页面即可直接调参验证底层机制。
 
-## 一键打开完整交互工作台
+## 1. KV Cache 前缀缓存成本模拟器（对应 EP08 / P03）
 
-- **[产品实用工具箱与 ReAct 模拟器（完整版）](/agent-academy/legacy/product-labs.html)**：包含 ReAct 步进器、演练场、主流框架选型雷达图、ROI/Token 成本计算器、Prompt 注入攻防沙盒、Eval 对比工作台与 Agent PRD 生成器。
-- **[工程深潜四大实验室与 ADLC 清单（完整版）](/agent-academy/legacy/engineering-labs.html)**：包含 KV Cache 成本模拟器、`pass@k` vs `pass^k` 剪刀差、Spawn-vs-Stay 5 问决策器、OWASP 2026 四道防线与 ADLC 12 项上线清单。
+<KvCacheLab />
 
-## 为什么生产评测必须看 `pass^k` 而不是 `pass@k`？
+## 2. pass@k vs. pass^k 可靠度剪刀差（对应 EP13 / P04）
 
-- **`pass@k`**（`1 - (1 - p)^k`）：衡量“跑 k 次，**至少有一次蒙对**”的概率，适合代码探索或人类筛选场景。
-- **`pass^k`**（`p^k`）：衡量“连续跑 k 次，**次次都对**”的概率，才是客服、工单、财务等生产级自动化系统的真实可用率。
+<PassKLab />
 
-| 单次成功率 `p` | 跑 5 次 `pass@5` | 连续 5 次 `pass^5` | 工程结论 |
-| :--- | :--- | :--- | :--- |
-| `0.70` | `99.8%` | `16.8%` | 演示可录出完美视频，线上完全不可用 |
-| `0.85` | `99.9%` | `44.4%` | 需加入确定性护栏与人工审批红线 |
-| `0.95` | `100.0%` | `77.4%` | 接近生产门槛，需配 OTel 监控与自动降级 |
+## 3. OWASP Agentic 2026 四道防线攻防演练器（对应 EP14 / P04）
+
+<OwaspGuardrailLab />
+
+---
+
+## 更多完整扩展工具箱
+
+- **[产品实用工具箱（ReAct 模拟器 / ROI 成本 / Agent PRD 生成器 / 框架选型雷达图）](/agent-academy/legacy/product-labs.html)**
+- **[工程完整实验室（Spawn-vs-Stay 决策器 / ADLC 12 项上线清单 / 进阶结业测验）](/agent-academy/legacy/engineering-labs.html)**

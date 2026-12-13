@@ -41,12 +41,16 @@ export default defineConfig({
           autogenerate: { directory: 'engineering' },
         },
         {
-          label: '交互实验室',
+          label: '4A 交互实验室',
           autogenerate: { directory: 'labs' },
         },
         {
-          label: '实战项目阶梯',
+          label: '实战项目阶梯（P01–P04）',
           autogenerate: { directory: 'projects' },
+        },
+        {
+          label: '生产故障解剖室',
+          autogenerate: { directory: 'postmortems' },
         },
       ],
     }),

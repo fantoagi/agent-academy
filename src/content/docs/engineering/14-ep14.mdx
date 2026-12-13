@@ -5,6 +5,11 @@ sidebar:
   order: 14
 ---
 
+import LessonProgressBar from '../../../components/labs/LessonProgressBar.astro';
+import OwaspGuardrailLab from '../../../components/labs/OwaspGuardrailLab.astro';
+
+<LessonProgressBar lessonId="ep14" track="engineering" videoTitle="EP14 可观测、OWASP 2026 与 ADLC 终局" />
+
 > **工程深潜篇 · 模块四：演进、评测与生产终局** ｜ 预计精读：12 分钟 ｜ 配套视频时长：10.7 min ｜ 对应实战：[P04 · Evals 与 OWASP 门禁 Capstone](/agent-academy/projects/04-evals-adlc-capstone/)
 
 ## 核心论点
@@ -64,6 +69,12 @@ def record_llm_span(tracer, model: str, usage: dict, latency_ms: int, capture_co
 | **3. 沙盒与状态层** | **ASI05 意外代码执行 / ASI06 记忆投毒** | CodeAct / 浏览器动作运行在无内网访问的微虚拟机沙盒（MicroVM）；长期记忆写入前做来源可信度校验 |
 | **4. 熔断与审计层** | **ASI10 失控智能体（Rogue Agents）** | `max_steps` + 单任务美元预算上限 + Kill Switch 全局紧急停机开关 + 全链路不可篡改审计日志 |
 
+### 随堂交互实验室：OWASP 2026 攻防沙盒
+
+切换不同攻击载荷（直接注入、工单间接注入、超额越权退款、合法只读查询），实测确定性护栏如何在工具执行前拦截高危操作：
+
+<OwaspGuardrailLab />
+
 ---
 
 ## 3. ADLC 终局飞轮：让系统“越跑越稳”而不是“越改越烂”
@@ -97,6 +108,7 @@ def record_llm_span(tracer, model: str, usage: dict, latency_ms: int, capture_co
 ## 5. 下一步实战与一手信源
 
 - 跑通完整 Evals + OWASP CI 门禁：[Project P04 · 毕业项目 Capstone](/agent-academy/projects/04-evals-adlc-capstone/)
-- 勾选上线前 12 项硬核核查表：[工程实验室 · OWASP 四道防线与 ADLC 清单](/agent-academy/legacy/engineering-labs.html)
+- 真实线上间接注入与重复退款复盘：[生产故障解剖室 · 事故 #03](/agent-academy/postmortems/01-production-postmortems/)
+- 完整 3 合 1 交互实验室：[交互实验室 · KV Cache × pass^k × OWASP](/agent-academy/labs/kv-cache-and-passk/)
 - [OpenTelemetry GenAI Observability (2026)](https://opentelemetry.io/blog/2026/genai-observability/)
 - [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/)

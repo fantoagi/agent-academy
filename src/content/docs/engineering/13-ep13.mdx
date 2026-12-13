@@ -5,6 +5,11 @@ sidebar:
   order: 13
 ---
 
+import LessonProgressBar from '../../../components/labs/LessonProgressBar.astro';
+import PassKLab from '../../../components/labs/PassKLab.astro';
+
+<LessonProgressBar lessonId="ep13" track="engineering" videoTitle="EP13 智能体评测科学" />
+
 > **工程深潜篇 · 模块四：演进、评测与生产终局** ｜ 预计精读：12 分钟 ｜ 配套视频时长：10.7 min ｜ 对应实战：[P04 · Evals 与 ADLC 发布门禁](/agent-academy/projects/04-evals-adlc-capstone/)
 
 ## 核心论点
@@ -21,8 +26,14 @@ sidebar:
 
 | 指标 | 数学定义 | 衡量本质 | 适用业务场景 |
 | :--- | :--- | :--- | :--- |
-| **`pass@k`** | $1 - (1 - p)^k$ | 采样 $k$ 次，**至少有 1 次成功** | 代码补全、创意生成、深度研究（人类挑最好的结果用） |
-| **`pass^k`** | $p^k$ | 连续执行 $k$ 次，**次次全部成功** | 客服退款、工单流转、自动化运维（无人工兜底的生产系统） |
+| **`pass@k`** | `1 - (1 - p)^k` | 采样 `k` 次，**至少有 1 次成功** | 代码补全、创意生成、深度研究（人类挑最好的结果用） |
+| **`pass^k`** | `p^k` | 连续执行 `k` 次，**次次全部成功** | 客服退款、工单流转、自动化运维（无人工兜底的生产系统） |
+
+### 随堂交互实验室：`pass@k` vs `pass^k` 可靠度剪刀差
+
+直接拖动单次成功率 `p` 与连续执行次数 `k`，直观感受为什么 Demo 里 99% 的惊艳效果上线后会变成 44% 的客诉灾难：
+
+<PassKLab />
 
 **两类评测集必须分开管理**：
 1. **能力评测集（Capability Evals）**：难度高、基线起跳低（例如 30%–50%），用来衡量换更强模型或新脚手架后**能力上限提升了多少**；
@@ -97,6 +108,6 @@ def calibrate_judge(golden_samples, llm_judge_fn):
 ## 5. 下一步实战与一手信源
 
 - 动手跑通裸奔基线 vs OWASP 护栏的 `pass^5` CI 门禁：[Project P04 · Evals 与 ADLC 毕业项目](/agent-academy/projects/04-evals-adlc-capstone/)
-- 拖动滑块体验剪刀差：[交互实验室 · pass@k vs pass^k](/agent-academy/labs/kv-cache-and-passk/)
+- 完整 3 合 1 交互实验室：[交互实验室 · KV Cache × pass^k × OWASP](/agent-academy/labs/kv-cache-and-passk/)
 - [Anthropic: Demystifying Evals for AI Agents (2026-01)](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
 - [Hamel Husain & Shreya Shankar: LLM Evals FAQ](https://hamel.dev/blog/posts/evals-faq/)

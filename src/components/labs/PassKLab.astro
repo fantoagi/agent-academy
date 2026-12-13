@@ -1,0 +1,94 @@
+---
+const uid = `pk_${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class="aa-lab-card" data-lab={uid}>
+  <div class="aa-lab-head">
+    <div>
+      <span class="aa-lab-kicker">INTERACTIVE LAB // EVALS RELIABILITY</span>
+      <h4>pass@k vs. pass^k 可靠度剪刀差实验室</h4>
+    </div>
+    <span class="aa-lab-badge">4A 原生组件</span>
+  </div>
+
+  <div class="aa-lab-grid">
+    <label class="aa-field">
+      <div class="aa-field-row"><span>单次任务成功率 p</span><strong data-out="p">0.85</strong></div>
+      <input type="range" min="0.50" max="0.99" step="0.01" value="0.85" data-in="p" />
+    </label>
+    <label class="aa-field">
+      <div class="aa-field-row"><span>重复采样 / 连续服务次数 k</span><strong data-out="k">5</strong></div>
+      <input type="range" min="1" max="12" step="1" value="5" data-in="k" />
+    </label>
+  </div>
+
+  <div class="aa-lab-results">
+    <div class="aa-res-row">
+      <div class="aa-res-head">
+        <span>pass@k（至少蒙对 1 次 · 演示视角）</span>
+        <strong data-out="atK" style="color: var(--aa-accent-emerald);">99.9%</strong>
+      </div>
+      <div class="aa-bar-bg"><div class="aa-bar-fill" data-bar="atK" style="width: 99.9%; background: var(--aa-accent-emerald);"></div></div>
+    </div>
+    <div class="aa-res-row">
+      <div class="aa-res-head">
+        <span>pass^k（连续 k 次全对 · 生产可靠度）</span>
+        <strong data-out="powK" style="color: var(--aa-accent-amber);">44.4%</strong>
+      </div>
+      <div class="aa-bar-bg"><div class="aa-bar-fill" data-bar="powK" style="width: 44.4%; background: var(--aa-accent-amber);"></div></div>
+    </div>
+    <div class="aa-lab-summary" data-out="verdict"></div>
+  </div>
+</div>
+
+<style>
+  .aa-lab-card {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.28));
+    border-radius: 6px;
+    background: var(--aa-bg-elevated, var(--sl-color-bg-sidebar));
+  }
+  .aa-lab-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 1rem; }
+  .aa-lab-kicker { font-family: var(--aa-font-mono, monospace); font-size: 11px; color: var(--aa-text-faint, #888); }
+  .aa-lab-head h4 { margin: 2px 0 0 !important; font-size: 16px; }
+  .aa-lab-badge { font-family: monospace; font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--aa-border-strong, rgba(128,128,128,0.3)); color: var(--aa-accent-blue, #3b82f6); }
+  .aa-lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 1rem; }
+  .aa-field { display: grid; gap: 6px; font-size: 12.5px; }
+  .aa-field-row { display: flex; justify-content: space-between; font-family: monospace; }
+  .aa-field input[type='range'] { width: 100%; accent-color: var(--aa-accent-blue, #3b82f6); }
+  .aa-lab-results { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--aa-border, rgba(128,128,128,0.2)); border-radius: 5px; background: var(--aa-bg, var(--sl-color-bg)); }
+  .aa-res-head { display: flex; justify-content: space-between; font-size: 12.5px; font-family: monospace; margin-bottom: 4px; }
+  .aa-bar-bg { height: 7px; border-radius: 99px; background: var(--aa-bg-subtle, rgba(128,128,128,0.18)); overflow: hidden; }
+  .aa-bar-fill { height: 100%; border-radius: 99px; transition: width 0.2s ease; }
+  .aa-lab-summary { font-size: 12.5px; color: var(--aa-text-muted, #9aa3b2); padding-top: 4px; border-top: 1px dashed var(--aa-border, rgba(128,128,128,0.2)); }
+</style>
+
+<script is:inline define:vars={{ uid }}>
+  (() => {
+    const root = document.querySelector(`[data-lab="${uid}"]`);
+    if (!root) return;
+    const pIn = root.querySelector('[data-in="p"]');
+    const kIn = root.querySelector('[data-in="k"]');
+    function update() {
+      const p = parseFloat(pIn.value);
+      const k = parseInt(kIn.value, 10);
+      root.querySelector('[data-out="p"]').textContent = p.toFixed(2);
+      root.querySelector('[data-out="k"]').textContent = k;
+      const atK = (1 - Math.pow(1 - p, k)) * 100;
+      const powK = Math.pow(p, k) * 100;
+      root.querySelector('[data-out="atK"]').textContent = `${atK.toFixed(1)}%`;
+      root.querySelector('[data-bar="atK"]').style.width = `${Math.min(100, atK)}%`;
+      root.querySelector('[data-out="powK"]').textContent = `${powK.toFixed(1)}%`;
+      root.querySelector('[data-bar="powK"]').style.width = `${Math.min(100, powK)}%`;
+      const verdict = powK >= 80
+        ? '✓ 达到生产级 CI 门禁参考线（pass^k ≥ 80%），建议搭配 OTel 监控与灰度发布。'
+        : powK >= 50
+          ? '⚠ 演示看起来很稳，但连续生产可靠性偏低，需引入确定性校验与人工审批兜底。'
+          : '× 严重“演示幻觉”区间：pass@k 虚高但 pass^k 崩盘，严禁无护栏直接上线。';
+      root.querySelector('[data-out="verdict"]').textContent = verdict;
+    }
+    pIn.addEventListener('input', update);
+    kIn.addEventListener('input', update);
+    update();
+  })();
+</script>

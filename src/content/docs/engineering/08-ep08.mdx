@@ -5,6 +5,11 @@ sidebar:
   order: 8
 ---
 
+import LessonProgressBar from '../../../components/labs/LessonProgressBar.astro';
+import KvCacheLab from '../../../components/labs/KvCacheLab.astro';
+
+<LessonProgressBar lessonId="ep08" track="engineering" videoTitle="EP08 上下文工程与缓存经济学" />
+
 > **工程深潜篇 · 模块三：上下文、记忆与多智能体** ｜ 预计精读：12 分钟 ｜ 配套视频时长：10.5 min ｜ 对应实战：[P03 · 上下文治理与双时态记忆](/agent-academy/projects/03-context-memory-agent/)
 
 ## 核心论点
@@ -35,6 +40,12 @@ sidebar:
 在多轮 Agent 任务中，输入 Token 与输出 Token 的比例通常高达 **50:1 甚至 100:1**（每轮都要重发 System Prompt + 几十个工具 Schema + 历史消息，但模型每轮只输出几十个 Token 的工具调用）。
 
 主流模型 API 的 Prompt Caching（Prefix KV Cache）遵循**严格前缀字节匹配**：只要从第 0 个 Token 开始连续相同的片段足够长，这部分 KV 张量就会直接从显存/高速缓存复用，输入单价可降至原价的 **10%–25%**，同时首字延迟（TTFT）大幅下降。
+
+### 随堂交互实验室：KV Cache 成本模拟器
+
+直接拖动下方滑块，观察“在 System Prompt 头部插入动态时间戳”如何把你的月度 Token 账单直接打穿：
+
+<KvCacheLab />
 
 ### Bad vs. Good：一行代码决定省 80% 还是白烧钱
 
@@ -87,6 +98,6 @@ def build_good_messages(now_iso, user_memories, history, user_input):
 ## 5. 下一步实战与一手信源
 
 - 动手跑通反例 `2.4%` vs 正例 `80.4%` 前缀缓存实测：[Project P03 · 上下文治理与双时态记忆](/agent-academy/projects/03-context-memory-agent/)
-- 打开可视化曲线计算账单：[交互实验室 · KV Cache 成本模拟器](/agent-academy/legacy/engineering-labs.html)
+- 真实线上账单 7.2 倍暴涨复盘：[生产故障解剖室 · 事故 #01](/agent-academy/postmortems/01-production-postmortems/)
 - [Anthropic: Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
 - [Manus: Context Engineering Lessons](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)
